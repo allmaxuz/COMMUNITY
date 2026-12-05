@@ -98,7 +98,7 @@ function api0(m, a) {
 }
 // Ekran almashganda eski so'rovning javobi yangi ekranni buzmasin: faqat o'qish so'rovlari tashlab yuboriladi
 let NAV = 0;
-const OQISH = /^(asosiy|xulosa|chatlar|yozishma|kommentlar|dastafkalar|savdo|qongiroq|karta|tahlil|tiroxTez|qbRoyxat|tiroxMijoz|tiroxXulosa|tirox|olSon|olTop|reklama|eslatmalar|tayyor|jamoa|tizim|javobTezligi|shablon|aiXarajat|qayta|qidir|telTop)$/;
+const OQISH = /^(asosiy|xulosa|chatlar|yozishma|kommentlar|dastafkalar|savdo|qongiroq|karta|tahlil|tiroxTez|qbRoyxat|tiroxMijoz|tiroxXulosa|tirox|olSon|olTop|reklama|eslatmalar|tayyor|jamoa|tizim|javobTezligi|shablon|aiXarajat|qayta|qidir|telTop|vrJavobsiz|vrVoronka|vrKarta)$/;
 function api(m, a) {
   const nav = NAV, p = api0(m, a);
   return OQISH.test(m) ? p.then(r => nav !== NAV ? new Promise(() => {}) : r, e => nav !== NAV ? new Promise(() => {}) : Promise.reject(e)) : p;
@@ -379,7 +379,7 @@ async function aiYangi() { await api('aiYangi').catch(() => {}); AIX = []; aiBet
 // ---------------- ☰ Ko'proq ----------------
 function koproq() {
   sarl("Ko'proq", MEN.ism + ' · ' + MEN.rol);
-  const l = [['🔎', 'Qidirish va tahrir', 'telefon, ism, barkod', 'qidir'], ['📊', 'Savdo', "mahsulot, o'lcham, sotuvchi", 'savdo'], ['📞', "Qo'ng'iroqlar", 'hamma telefon raqamlar: Tirox, Instagram, Telegram, MetaSell', 'qbBosh'], ['📊', "MetaSell qo'ng'iroq tahlili", "javobsiz, sifat, e'tirozlar", 'qongiroq'],
+  const l = [['🔎', 'Qidirish va tahrir', 'telefon, ism, barkod', 'qidir'], ['📊', 'Savdo', "mahsulot, o'lcham, sotuvchi", 'savdo'], ['📞', "Qo'ng'iroqlar", 'hamma telefon raqamlar: Tirox, Instagram, Telegram, MetaSell', 'qbBosh'], ['📊', "MetaSell qo'ng'iroq tahlili", "javobsiz, sifat, e'tirozlar", 'qongiroq'], ['🧭', 'Voronka', "bosqichlar, konversiya, AI maslahat", 'vrBosh'], ['❌', "Javobsiz qo'ng'iroqlar", "qo'ng'iroq qilgan, javob olmaganlar", 'vrJav'],
     ['👤', 'Mijoz kartasi', 'telefon yoki nik', 'kartaSor'], ['⏳', 'Javob tezligi', 'kim necha daqiqada', 'javobTez'], ['🔁', 'Qayta yozish', 'olmagan, lekin qiziqqanlar', 'qayta'],
     ['⏰', 'Eslatmalar', 'shaxsiy', 'eslatma'], ['💬', 'Tayyor javoblar', 'nusxa olish', 'tayyor'], ['⬇️', 'Yuklab olish', 'Excel botga keladi', 'yuklab']];
   if (MEN.rol !== 'Sotuvchi') l.push(['👥', 'Jamoa', 'odamlar va kodlar', 'jamoa'], ['⚙️', 'Tizim', 'holat, jurnal, tahrirlar', 'tizim']);
@@ -696,7 +696,7 @@ function qbChiz(r, eski) {
       (t ? '<a class="btn" style="width:auto;margin:0;padding:9px 13px;text-decoration:none" href="tel:+' + t + '" onclick="event.stopPropagation()">📞</a>' : '<span style="opacity:.5;font-size:11px;white-space:nowrap">📵 raqam yo\'q</span>') + '</div>';
   };
   const fa = QBF.fi || QBF.ft;
-  E.innerHTML = chipq(C, QBT, 'qbTur') + '<input id="qbq" inputmode="search" placeholder="🔎 telefon yoki ism" value="' + esc(QBQ) + '"><button class="btn" id="qbb">🔎 Qidirish</button><button class="btn btn2 fbtn" onclick="fpTogg(\'qbfp\')">⚙️ Filtr' + (fa ? ' •' : '') + '</button><div id="qbfp" class="fp" style="display:' + (fa ? 'block' : 'none') + '">' + fpHtml([['fi', 'Ism'], ['ft', 'Telefon']], QBF, 'qbQid()', 'qbTozala()') + '</div>' +
+  E.innerHTML = '<div class="g2"><button class="btn" style="margin:0" onclick="bet(vrJav)">❌ Javobsizlar</button><button class="btn btn2" style="margin:0" onclick="bet(vrBosh)">🧭 Voronka</button></div>' + chipq(C, QBT, 'qbTur') + '<input id="qbq" inputmode="search" placeholder="🔎 telefon yoki ism" value="' + esc(QBQ) + '"><button class="btn" id="qbb">🔎 Qidirish</button><button class="btn btn2 fbtn" onclick="fpTogg(\'qbfp\')">⚙️ Filtr' + (fa ? ' •' : '') + '</button><div id="qbfp" class="fp" style="display:' + (fa ? 'block' : 'none') + '">' + fpHtml([['fi', 'Ism'], ['ft', 'Telefon']], QBF, 'qbQid()', 'qbTozala()') + '</div>' +
     '<div class="kt" style="font-size:12px;color:#aaa">Tirox, Instagram, Telegram, MetaSell va dastafkadagi barcha raqamlar bitta ro\'yxatda. «Qilish kerak» tepada. Raqam bo\'yicha qidirsangiz hamma manbadan topiladi.</div>' +
     '<div class="kt">' + (r.royxat.map(yoz).join('') || "✅ Ro'yxat bo'sh") + '</div>' +
     (r.yana ? '<button class="btn btn2" onclick="QBS++;qb()">Yana ko\'rsatish (' + (r.soni - r.royxat.length) + ')</button>' : '') +
@@ -706,6 +706,74 @@ function qbChiz(r, eski) {
   $('#qbb').onclick = () => { QBQ = q.value; QBS = 1; qb(); };
   q.onkeydown = e => { if (e.key === 'Enter') { QBQ = q.value; QBS = 1; q.blur(); qb(); } };
   if (ofo) { q.focus(); try { q.setSelectionRange(poz, poz); } catch (x) {} }
+}
+// ===== v135 · Voronka + javobsiz qo'ng'iroqlar + AI maslahat =====
+let VRD = '30kun', VRB = 'hammasi', VRJD = '7kun', VRK = '';
+const VRN = { javobsiz: '📞 Javobsiz', qayta: '🔁 Qayta qilindi', qiziqdi: '💬 Qiziqdi', oylaydi: "🤔 O'ylab ko'radi", dastafka: '📦 Dastafka', sotildi: '✅ Sotildi', rad: '❌ Rad etdi' };
+const VRR = { javobsiz: 'var(--r)', qayta: 'var(--s)', qiziqdi: 'var(--b)', oylaydi: 'var(--s)', dastafka: 'var(--y)', sotildi: 'var(--y)', rad: '#666' };
+const VRS = ['Narx qimmat', "O'lcham yo'q", 'Model yoki rang yoqmadi', 'Dostavka (narx yoki muddat)', 'Ishonmadi', 'Boshqa joydan oldi', "Javob bermay qo'ydi", 'Boshqa'];
+const vrTelBtn = t => { const d = txTel(t); return d ? '<a class="btn" style="width:auto;margin:0;padding:9px 13px;text-decoration:none" href="tel:+' + d + '" onclick="event.stopPropagation()">📞</a>' : ''; };
+function vrBosh() { VRB = 'hammasi'; return vrVor(); }
+function vrJavD(d) { VRJD = d; vrJav(); }
+async function vrJav() {
+  sarl("Javobsiz qo'ng'iroqlar", "qo'ng'iroq qilgan, javob olmaganlar"); yuk();
+  try {
+    const r = await api('vrJavobsiz', { davr: VRJD });
+    const yoz = x => '<div class="it" onclick="bet(vrKarta,' + esc(JSON.stringify(x.id)) + ')"><div class="av" style="background:' + (x.qayta ? ({ y: 'var(--y)', s: 'var(--s)', r: 'var(--r)' }[x.rang] || 'var(--s)') : 'var(--r)') + ';color:#151515">' + (x.qayta ? '✓' : x.soni + '×') + '</div><div class="m"><b>' + esc(x.ism ? x.ism + ' · ' + x.tel : x.tel) + '</b><span>' + sana(x.oxirgi) + ' ' + vaqt(x.oxirgi) + (x.soni > 1 ? ' · ' + x.soni + ' marta' : '') + (x.tun ? ' · 🌙 tunda' : '') + ' · ' + (x.qayta ? 'qayta qilindi: ' + x.qaytaDaq + ' daq' : '<b class="dn">' + x.kutish + ' daq kutyapti</b>') + '</span></div>' + (x.qayta ? '' : vrTelBtn(x.tel)) + '</div>';
+    const och = r.royxat.filter(x => !x.qayta), yop = r.royxat.filter(x => x.qayta);
+    E.innerHTML = davrPanel(VRJD, 'vrJavD') +
+      '<div class="g2">' + k('❌ Javobsiz', r.raqam, r.qongiroq + " ta qo'ng'iroq") + k('⏳ Qaytarilmagan', '<span class="dn">' + och.length + '</span>', "hali bog'lanilmagan") + k('⚡ Qaytish tezligi', r.ortacha == null ? '—' : r.ortacha + ' daq', "o'rtacha, ish vaqtida") + k('🌙 Tunda', r.tun, '22:30–09:00') + '</div>' +
+      '<div class="kt"><h4>⏳ Qayta qilinmagan · ' + och.length + '</h4>' + (och.map(yoz).join('') || "✅ Hammasiga qayta qo'ng'iroq qilingan") + '</div>' +
+      (yop.length ? '<div class="kt"><h4>✅ Qayta qilinganlar · ' + yop.length + '</h4>' + yop.map(yoz).join('') + '<div style="font-size:11px;color:var(--k);margin-top:6px">' + "🟢 10 daqiqagacha · 🟡 10–30 · 🔴 30 daqiqadan ko'p (ish vaqti bo'yicha)" + '</div></div>' : '') +
+      '<button class="btn btn2" onclick="bet(vrBosh)">🧭 Voronka</button>';
+  } catch (e) { if (JIM) return; E.innerHTML = ''; xato(e); }
+}
+function vrVorD(d) { VRD = d; vrVor(); }
+function vrBos(b) { VRB = b; vrVor(); }
+async function vrVor() {
+  sarl('Voronka', "qo'ng'iroq qilgan mijozlar bosqichlari"); yuk();
+  try {
+    const r = await api('vrVoronka', { davr: VRD, bosqich: VRB });
+    const mx = Math.max(1, ...r.bosqichlar.map(b => b.n));
+    const C = [['hammasi', 'Hammasi · ' + r.jami]].concat(r.bosqichlar.map(b => [b.k, VRN[b.k] + ' · ' + b.n]));
+    const yoz = x => '<div class="it" onclick="bet(vrKarta,' + esc(JSON.stringify(x.id)) + ')"><div class="av" style="background:' + (VRR[x.bosqich] || 'var(--k)') + ';color:#151515">' + esc((VRN[x.bosqich] || '•').split(' ')[0]) + '</div><div class="m"><b>' + esc(x.ism ? x.ism + ' · ' + x.tel : x.tel) + '</b><span>' + esc(VRN[x.bosqich] || x.bosqich) + (x.sabab ? ' · <b style="color:#ffb347">' + esc(x.sabab) + '</b>' : '') + ' · ' + (x.kun === 0 ? 'bugun' : x.kun + ' kun oldin') + (x.masl ? ' · 🤖' : '') + (x.qisqa ? '<br>' + esc(x.qisqa) : '') + '</span></div>' + (x.bosqich === 'javobsiz' || x.bosqich === 'oylaydi' ? vrTelBtn(x.tel) : '') + '</div>';
+    E.innerHTML = davrPanel(VRD, 'vrVorD') +
+      '<div class="g2">' + k('🎯 Konversiya', r.konv + '%', 'dastafka + sotildi') + k('🤔 Uzoq kutyapti', '<span class="yl">' + r.qotgan + '</span>', '2 kundan ortiq') + '</div>' +
+      '<div class="kt"><h4>🧭 Bosqichlar · ' + r.jami + ' mijoz</h4>' + r.bosqichlar.map(b => '<div style="font-size:13px;margin:6px 0;cursor:pointer" onclick="vrBos(' + esc(JSON.stringify(b.k)) + ')">' + VRN[b.k] + '<span class="bar" style="width:' + Math.round(b.n / mx * 120) + 'px"></span>' + b.n + ' <span style="color:var(--k)">' + b.f + '%</span></div>').join('') + '</div>' +
+      (r.sabablar.length ? '<div class="kt"><h4>❓ Nega olmadi</h4>' + r.sabablar.map(s => esc(s.nom) + ' ' + s.n).join(' · ') + '</div>' : '') +
+      '<button class="btn" onclick="bet(vrJav)">' + "❌ Javobsiz qo'ng'iroqlar" + '</button>' + chipq(C, VRB, 'vrBos') +
+      '<div class="kt">' + (r.royxat.map(yoz).join('') || "Bu bosqichda mijoz yo'q") + '</div>' +
+      '<div class="kt" style="font-size:12px;color:#aaa">' + "Bosqich avtomatik: qo'ng'iroq holati, MetaSell xulosasi (AI) va raqam bo'yicha dastafka. Kartochkani bosib qo'lda o'tkazish mumkin." + (r.yangilandi == null ? '' : ' ' + r.yangilandi + ' daq oldin yangilangan.') + '</div>';
+  } catch (e) { if (JIM) return; E.innerHTML = ''; xato(e); }
+}
+async function vrKarta(id) {
+  sarl('Voronka · mijoz', ''); yuk();
+  try {
+    const c = await api('vrKarta', { id });
+    VRK = c.id;
+    const t = txTel(c.tel);
+    E.innerHTML = '<div class="kt"><h4>👤 ' + esc(c.ism || c.tel) + '</h4>' + esc(c.tel) + '<div style="margin-top:8px"><span class="pill py">' + esc(VRN[c.bosqich] || c.bosqich) + '</span>' + (c.qolda ? ' <span style="font-size:11px;color:var(--k)">' + "qo'lda: " + esc(c.qolda) + '</span>' : '') + '</div>' + (c.sabab ? '<div style="margin-top:6px">Sabab: <b>' + esc(c.sabab) + '</b></div>' : '') + (c.qisqa ? '<div style="margin-top:6px;font-size:13px;color:#ccc">🤖 ' + esc(c.qisqa) + '</div>' : '') + '</div>' +
+      (t ? '<a class="btn" style="display:block;text-align:center;text-decoration:none" href="tel:+' + t + '">' + "📞 Qo'ng'iroq qilish" + '</a>' : '') +
+      '<div class="kt"><h4>' + "➡️ Bosqichga o'tkazish" + '</h4>' + chipq(Object.keys(VRN).map(b => [b, VRN[b]]), c.bosqich, 'vrSurB') + '</div>' +
+      '<div id="vrm">' + (c.maslahat ? vrMaslHtml(c.maslahat) : '') + '</div>' +
+      '<button class="btn btn2" onclick="vrMasl(' + esc(JSON.stringify(c.id)) + ',1)">🤖 AI maslahat: qanday sotish' + (c.maslahat ? ' (yangilash)' : '') + '</button>' +
+      '<div class="kt"><h4>' + "📞 Qo'ng'iroqlar" + '</h4>' + (c.qongiroqlar.map(q => '<div style="font-size:12.5px;margin:6px 0">' + sana(q.ms) + ' ' + vaqt(q.ms) + ' ' + (q.kir ? '⬇' : '⬆') + ' ' + (q.javob ? q.davom : '<span class="dn">javobsiz</span>') + (q.baho !== '' && q.baho != null ? ' · ⭐ ' + q.baho : '') + (q.mazmun ? '<br><span style="color:#ccc">' + esc(q.mazmun) + '</span>' : '') + '</div>').join('') || '—') + '</div>' +
+      (c.tarix.length ? '<div class="kt"><h4>🕘 Bosqich tarixi</h4>' + c.tarix.map(x => '<div style="font-size:12px;margin:3px 0">' + esc(x) + '</div>').join('') + '</div>' : '') +
+      (c.q ? '<button class="btn btn2" onclick="bet(karta,' + esc(JSON.stringify(c.q)) + ')">' + "👤 To'liq mijoz kartasi" + '</button>' : '');
+  } catch (e) { if (JIM) return; E.innerHTML = ''; xato(e); }
+}
+async function vrSurB(b) {
+  let sabab = '';
+  if (b === 'rad' || b === 'oylaydi') { sabab = await soraMatn(b === 'rad' ? 'Nega olmadi?' : "Nega o'ylab ko'radi?", VRS); if (b === 'rad' && !sabab) return toast('Sabab kerak'); }
+  try { await api('vrSur', { id: VRK, bosqich: b, sabab }); toast('✅ ' + VRN[b]); vrKarta(VRK); } catch (e) { toast('❌ ' + e.message); }
+}
+function vrMaslHtml(m) {
+  return '<div class="kt"><h4>🤖 Qanday sotish mumkin' + (m.ehtimol ? ' · ehtimol: ' + esc(m.ehtimol) : '') + '</h4>' + (m.sabab ? '<div style="margin:4px 0"><b>Asl sabab:</b> ' + esc(m.sabab) + '</div>' : '') + (m.taklif ? '<div style="margin:4px 0"><b>Taklif:</b> ' + esc(m.taklif) + '</div>' : '') + (m.qachon ? '<div style="margin:4px 0"><b>Qachon:</b> ' + esc(m.qachon) + '</div>' : '') + (m.xabarlar || []).map(x => '<div class="tv" onclick="nusxa(this.textContent)">' + esc(x) + '</div>').join('') + '<div style="font-size:11px;color:var(--k)">Xabarni bossangiz nusxa olinadi' + (m.vaqt ? ' · ' + esc(m.vaqt) : '') + '</div></div>';
+}
+async function vrMasl(q, yangi) {
+  const d = document.getElementById('vrm'); if (!d) return;
+  d.innerHTML = '<div class="kt">' + "🤖 AI o'ylayapti… (10–20 soniya)" + '</div>';
+  try { const m = await api('vrMaslahat', { q, yangi: yangi ? 1 : 0 }); d.innerHTML = vrMaslHtml(m); } catch (e) { d.innerHTML = '<div class="xato">❌ ' + esc(e.message) + '</div>'; }
 }
 async function qongiroq(d) {
   QD = d || QD; sarl("Qo'ng'iroqlar", 'MetaSell'); yuk();
@@ -730,7 +798,7 @@ async function karta(q) {
       (c.dastafka ? '<div class="g2">' + k('🧾 Dona', c.foyda.dona, 'o\'rtacha chek ' + pul(c.foyda.ortacha)) + k('🗓 Oxirgi xarid', c.foyda.oxirgi, c.foyda.kunOldin !== null ? c.foyda.kunOldin + ' kun oldin' : '') + '</div>' +
         '<div class="kt"><h4>🛍 Nima olgan / yoqtirgani</h4>' + [['Mahsulot', c.foyda.mahsulot], ['Rang', c.foyda.rang], ['Model', c.foyda.model]].filter(z => z[1].length).map(z => '<div style="font-size:13px;margin:4px 0"><b>' + z[0] + ':</b> ' + esc(z[1].join(', ')) + '</div>').join('') + '</div>' : '') +
       '<div class="kt"><h4>🕘 Tarix</h4>' + (c.tarix.map(t => '<div style="font-size:12.5px;margin:5px 0">' + t.sana + ' ' + ({ dastafka: '📦', qongiroq: '📞', Instagram: '📸', Telegram: '✈️' }[t.tur] || '•') + ' ' + esc(t.matn) + '</div>').join('') || '—') + '</div>' +
-      (c.chat ? '<button class="btn" onclick="bet(yozishma,' + esc(JSON.stringify(c.chat.kanal)) + ',' + esc(JSON.stringify(c.chat.conv)) + ',' + esc(JSON.stringify(c.chat.mijoz)) + ')">📜 Yozishma</button>' : '');
+      '<div id="vrm"></div><button class="btn btn2" onclick="vrMasl(' + esc(JSON.stringify(q)) + ',0)">🤖 AI maslahat: qanday sotish</button>' + (c.chat ? '<button class="btn" onclick="bet(yozishma,' + esc(JSON.stringify(c.chat.kanal)) + ',' + esc(JSON.stringify(c.chat.conv)) + ',' + esc(JSON.stringify(c.chat.mijoz)) + ')">📜 Yozishma</button>' : '');
   } catch (e) { if (JIM) return; E.innerHTML = ''; xato(e); }
 }
 async function javobTez(d) {
