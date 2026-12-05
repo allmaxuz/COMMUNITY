@@ -412,7 +412,7 @@ function txChiz(r, eski) {
   const S = r.sar, C = [['h', '📋 Hamma · ' + (S.h ? S.h.soni : r.soni)], ['k', '🚪 Kelmaganlar · ' + S.k.soni], ['b', '💰 Katta balans · ' + S.b.soni], ['o', "📵 Karta yo'q · " + S.o.soni]];
   const yoz = x => '<div class="it" onclick="txOchish(\'' + esc(x.kod) + '\')"><div class="m"><b>' + esc(x.ism || '—') + '</b><span>' + esc(x.sabab) + (x.kuy > 0 && x.kuyD ? '<br><b style="color:#ffb347">' + esc(txKuy(x.kuy, x.kuyD, x.kuyK, x.kuyV)) + '</b>' : '') + (x.vada ? '<br><b style="color:#7ee0a0">📅 ' + esc(txVd(x.vada, x.soat)) + ' da keladi</b>' : '') +
     (x.ar ? ' · ✔ ' + esc(x.ar.n) + (x.ar.i ? ' — «' + esc(x.ar.i) + '»' : '') + ' (' + (x.ar.d ? x.ar.d + ' kun oldin' : 'bugun') + ', ' + esc(x.ar.k) + ')' : '') + '</span></div>' +
-    '<div class="r" style="font-size:13px;color:#fff"><b>' + pul(x.bal) + '</b>' + (x.j ? '<br><span style="font-size:10px;color:#4caf50">🟢 jonli</span>' : '') + '</div>' + (txTel(x.tel) ? '<a class="btn" style="width:auto;margin:0;padding:9px 13px;text-decoration:none" href="tel:+' + txTel(x.tel) + '" onclick="event.stopPropagation()">📞</a>' : '<span style="opacity:.5;font-size:11px;white-space:nowrap">📵 raqam yo\'q</span>') + '</div>';
+    '<div class="r" style="font-size:13px;color:#fff"><b>' + pul(x.bal) + '</b>' + (x.j ? '<br><span style="font-size:10px;color:#4caf50">🟢 jonli</span>' : '') + '</div>' + (txTel(x.tel) ? '<a class="btn" style="width:auto;margin:0;padding:9px 13px;text-decoration:none" href="tel:+' + txTel(x.tel) + '" onclick="event.stopPropagation()">' + TELIK + '</a>' : '<span style="opacity:.5;font-size:11px;white-space:nowrap">📵 raqam yo\'q</span>') + '</div>';
   const filtr = '<input id="txq" placeholder="🔎 ism yoki telefon" value="' + esc(TXQ) + '"><button class="btn" id="txb">🔎 Qidirish</button><button class="btn btn2 fbtn" onclick="fpTogg(\'txfp\')">⚙️ Filtr' + (TXM || TXK || TXKR ? ' •' : '') + '</button><div id="txfp" class="fp" style="display:' + (TXM || TXK || TXKR ? 'block' : 'none') + '"><div class="row"><select id="txm"><option value="0">💰 Balans: hammasi</option>' + [15000, 50000, 100000, 200000].map(v => '<option value="' + v + '"' + (TXM === v ? ' selected' : '') + '>≥ ' + pul(v) + '</option>').join('') +
     '</select><select id="txk"><option value="0">📅 Kelmagan: hammasi</option>' + [40, 60, 90, 180].map(v => '<option value="' + v + '"' + (TXK === v ? ' selected' : '') + '>≥ ' + v + ' kun</option>').join('') + '</select><select id="txkr"><option value="">💳 Karta: hammasi</option><option value="on"' + (TXKR === 'on' ? ' selected' : '') + '>💳 Karta bor</option><option value="off"' + (TXKR === 'off' ? ' selected' : '') + ">📵 Karta yo'q</option></select></div></div>";
   const bosh = TXT === 'p' ? '<div class="kt"><b>📞 Bugun shularga qo\'ng\'iroq qiling</b><br><span style="color:#aaa;font-size:12px">Eng muhimlari tepada: va\'da berganlar → bonusi kuyadiganlar → katta balans → uzoq kelmaganlar. Qo\'ng\'iroqdan keyin mijozni bosib natijani belgilang.</span></div>' :
@@ -524,7 +524,7 @@ async function olcham(q) {
     const OF = OLF;
     if (OF.ism || OF.tel) { r.royxat = r.royxat.filter(c => (!OF.ism || fpN(c.ism).indexOf(fpN(OF.ism)) >= 0) && (!OF.tel || fpD(c.tel).indexOf(fpD(OF.tel)) >= 0)); const bl = r.royxat.filter(c => c.bal !== null), bj = bl.reduce((a, c) => a + c.bal, 0); r.stat = { soni: r.royxat.length, balJami: bj, balOrtacha: bl.length ? Math.round(bj / bl.length) : 0, summa: r.royxat.reduce((a, c) => a + (c.summa || 0), 0) }; }
     $('#oll').innerHTML = '<div class="g2">' + k('Mijoz', r.stat.soni) + k('Balans jami', pul(r.stat.balJami)) + k("Balans o'rtacha", pul(r.stat.balOrtacha)) + k('Summa', pul(r.stat.summa)) + '</div><div class="kt"><b>' + esc(r.nom) + '</b>' +
-      (r.royxat.map((c, i) => '<div class="it" onclick="bet(olKartaOch,\'' + esc(c.t9) + '\')"><div class="m"><b>' + (i + 1) + '. ' + esc(c.ism || '—') + '</b><span>' + esc(c.sizes.join(', ')) + (c.bal !== null ? ' · 💳 ' + pul(c.bal) : '') + '</span></div><a class="r" onclick="event.stopPropagation()" href="tel:+' + String(c.tel).replace(/\D/g, '') + '">📞</a></div>').join('') || 'Topilmadi') + '</div>' +
+      (r.royxat.map((c, i) => '<div class="it" onclick="bet(olKartaOch,\'' + esc(c.t9) + '\')"><div class="m"><b>' + (i + 1) + '. ' + esc(c.ism || '—') + '</b><span>' + esc(c.sizes.join(', ')) + (c.bal !== null ? ' · 💳 ' + pul(c.bal) : '') + '</span></div><a class="r" onclick="event.stopPropagation()" href="tel:+' + String(c.tel).replace(/\D/g, '') + '">' + TELIK + '</a></div>').join('') || 'Topilmadi') + '</div>' +
       '<div class="kt" style="font-size:12px;color:#aaa">📣 E\'lon va Excel — botda: 👕 Mijoz ma\'lumotlari.</div>';
   } catch (e) { xato(e); }
 }
@@ -665,6 +665,7 @@ async function savdo(d) {
 }
 let QD = 'bugun';
 let QBT = 'hamma', QBQ = '', QBS = 1, QBF = {}, QBR = null;
+const TELIK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="#151515" style="display:block"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.6 3.6a1 1 0 01-.25 1z"/></svg>';
 const QBN = { tirox: '🎁', insta: '📸', tg: '✈️', metasel: '🛍', dastafka: '🚚' };
 function qbBosh(saqla) { if (!saqla) { QBT = 'hamma'; QBQ = ''; QBS = 1; QBF = {}; QBR = null; } return qb(); }
 function qbTur(t) { QBT = t; QBS = 1; qb(); }
@@ -685,15 +686,16 @@ async function qb() {
 function qbChiz(r, eski) {
   const ofo = document.activeElement && document.activeElement.id === 'qbq', poz = ofo ? document.activeElement.selectionStart : 0;
   const S = r.sar, C = [['hamma', '📋 Hammasi · ' + S.hamma], ['qil', '📞 Qilish kerak · ' + S.qil], ['tirox', '🎁 Tirox · ' + S.tirox], ['insta', '📸 Instagram · ' + S.insta], ['tg', '✈️ Telegram · ' + S.tg], ['metasel', '🛍 MetaSell · ' + S.metasel], ['dastafka', '🚚 Dastafka · ' + S.dastafka]];
+  const tir = QBT === 'hamma' || QBT === 'qil' || QBT === 'tirox';   // boshqa manba bo'limida Tirox ma'lumoti ko'rinmasin
   let oldin = null;
   const yoz = x => {
     let b = '';
     if (QBT === 'hamma' && oldin !== !!x.qil) { b = '<div style="margin:10px 2px 4px;font-weight:700;font-size:13px;color:' + (x.qil ? '#ffb347' : '#8a8a8a') + '">' + (x.qil ? "📞 Qo'ng'iroq qilish kerak" : '📒 Oddiy raqamlar') + '</div>'; }
     oldin = !!x.qil;
     const t = txTel(x.tel);
-    return b + '<div class="it" onclick="qbOchish(' + esc(JSON.stringify(x.kod || '')) + ',' + esc(JSON.stringify(x.tel || '')) + ')"><div class="m"><b>' + esc(x.ism || '—') + '</b><span>' + x.m.map(z => QBN[z] || z).join(' ') + (x.sabab ? ' · <b style="color:#ffb347">' + esc(x.sabab) + '</b>' : '') + (x.kun !== null && x.kun !== undefined && x.kod ? ' · ' + x.kun + ' kun oldin kelgan' : '') + '</span></div>' +
-      (x.bal ? '<div class="r" style="font-size:13px;color:#fff"><b>' + pul(x.bal) + '</b></div>' : '') +
-      (t ? '<a class="btn" style="width:auto;margin:0;padding:9px 13px;text-decoration:none" href="tel:+' + t + '" onclick="event.stopPropagation()">📞</a>' : '<span style="opacity:.5;font-size:11px;white-space:nowrap">📵 raqam yo\'q</span>') + '</div>';
+    return b + '<div class="it" onclick="qbOchish(' + esc(JSON.stringify(x.kod || '')) + ',' + esc(JSON.stringify(x.tel || '')) + ')"><div class="m"><b>' + esc(x.ism || '—') + '</b><span>' + (tir ? x.m : x.m.filter(z => z === QBT)).map(z => QBN[z] || z).join(' ') + (x.sabab && tir ? ' · <b style="color:#ffb347">' + esc(x.sabab) + '</b>' : '') + (tir && x.kun !== null && x.kun !== undefined && x.kod ? ' · ' + x.kun + ' kun oldin kelgan' : '') + '</span></div>' +
+      (x.bal && tir ? '<div class="r" style="font-size:13px;color:#fff"><b>' + pul(x.bal) + '</b></div>' : '') +
+      (t ? '<a class="btn" style="width:auto;margin:0;padding:9px 13px;text-decoration:none" href="tel:+' + t + '" onclick="event.stopPropagation()">' + TELIK + '</a>' : '<span style="opacity:.5;font-size:11px;white-space:nowrap">📵 raqam yo\'q</span>') + '</div>';
   };
   const fa = QBF.fi || QBF.ft;
   E.innerHTML = '<div class="g2"><button class="btn" style="margin:0" onclick="bet(vrJav)">❌ Javobsizlar</button><button class="btn btn2" style="margin:0" onclick="bet(vrBosh)">🧭 Voronka</button></div>' + chipq(C, QBT, 'qbTur') + '<input id="qbq" inputmode="search" placeholder="🔎 telefon yoki ism" value="' + esc(QBQ) + '"><button class="btn" id="qbb">🔎 Qidirish</button><button class="btn btn2 fbtn" onclick="fpTogg(\'qbfp\')">⚙️ Filtr' + (fa ? ' •' : '') + '</button><div id="qbfp" class="fp" style="display:' + (fa ? 'block' : 'none') + '">' + fpHtml([['fi', 'Ism'], ['ft', 'Telefon']], QBF, 'qbQid()', 'qbTozala()') + '</div>' +
@@ -712,7 +714,7 @@ let VRD = '30kun', VRB = 'hammasi', VRJD = '7kun', VRK = '';
 const VRN = { javobsiz: '📞 Javobsiz', qayta: '🔁 Qayta qilindi', qiziqdi: '💬 Qiziqdi', oylaydi: "🤔 O'ylab ko'radi", dastafka: '📦 Dastafka', sotildi: '✅ Sotildi', rad: '❌ Rad etdi' };
 const VRR = { javobsiz: 'var(--r)', qayta: 'var(--s)', qiziqdi: 'var(--b)', oylaydi: 'var(--s)', dastafka: 'var(--y)', sotildi: 'var(--y)', rad: '#666' };
 const VRS = ['Narx qimmat', "O'lcham yo'q", 'Model yoki rang yoqmadi', 'Dostavka (narx yoki muddat)', 'Ishonmadi', 'Boshqa joydan oldi', "Javob bermay qo'ydi", 'Boshqa'];
-const vrTelBtn = t => { const d = txTel(t); return d ? '<a class="btn" style="width:auto;margin:0;padding:9px 13px;text-decoration:none" href="tel:+' + d + '" onclick="event.stopPropagation()">📞</a>' : ''; };
+const vrTelBtn = t => { const d = txTel(t); return d ? '<a class="btn" style="width:auto;margin:0;padding:9px 13px;text-decoration:none" href="tel:+' + d + '" onclick="event.stopPropagation()">' + TELIK + '</a>' : ''; };
 function vrBosh() { VRB = 'hammasi'; return vrVor(); }
 function vrJavD(d) { VRJD = d; vrJav(); }
 async function vrJav() {
