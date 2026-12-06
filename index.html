@@ -302,7 +302,7 @@ function dsForma() {
       '<label>Model (yorliqdagi nom)</label><input value="' + esc(x.model) + '" onchange="DS.tv[' + i + '].model=this.value">' +
       '<label>Mahsulot</label><select onchange="DS.tv[' + i + '].mahsulot=this.value">' + opt(SHB.mah, x.mahsulot) + '</select>' +
       '<div class="row"><div><label>O\'lcham</label><select onchange="DS.tv[' + i + '].olcham=this.value">' + opt(['—'].concat(SHB.olcham), x.olcham) + '</select></div><div><label>Rang</label><select onchange="DS.tv[' + i + '].rang=this.value">' + opt(SHB.rang, x.rang) + '</select></div><div style="flex:.5"><label>Soni</label><input inputmode="numeric" value="' + (x.soni || 1) + '" onchange="DS.tv[' + i + '].soni=this.value"></div></div></div>').join('') +
-    '<div class="kt"><label>📞 Telefon</label><input id="tel" inputmode="tel" value="' + esc(m.telefon || '') + '" placeholder="94 785 85 52">' +
+    '<div class="kt"><label>📞 Telefon</label><input id="tel" inputmode="tel" value="' + esc(m.telefon || '') + '" placeholder="94 785 85 52"><label>Sana (ixtiyoriy)</label><input type="date" id="dsSana" onchange="DS.sana=this.value" value="' + esc(DS.sana || '') + '" max="' + new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10) + '">' +
     '<label>👤 Ism</label><input id="ism" value="' + esc(m.ism || '') + '"><label>📍 Viloyat</label><select id="vil">' + opt(SHB.vil, m.viloyat) + '</select>' +
     '<label>🏠 Manzil</label><input id="manzil" value="' + esc(m.manzil || '') + '"><label>📲 Qayerdan yozgan</label><select id="ilova">' + opt(SHB.ilovalar, m.ilova) + '</select>' +
     (MEN.sotuvchi ? '' : '<label>🛍 Sotuvchi</label><select id="sotuvchi">' + opt(SHB.sotuvchi, m.sotuvchi) + '</select>') + '</div>' +
@@ -337,7 +337,7 @@ async function dsYoz() {
   if (DS.yozilmoqda) return;                                   // tugma 2-marta bosilsa — e'tiborsiz
   DS.yozilmoqda = true;
   try {
-    const so = Object.assign({ tovarlar: tv }, m);
+    const so = Object.assign({ tovarlar: tv, sana: ($('#dsSana') || {}).value || '' }, m);
     let r = await api('dastafkaYoz', so);
     if (r && r.takror) {                                        // shu kuni xuddi shu dastafka bor → so'raymiz
       if (!await tasdiq('⚠️ Xuddi shu dastafka bugun ' + r.takror.vaqt + ' da yozilgan (№' + r.takror.no + ').\n\nYana bir marta yozaymi?')) { toast("Yozilmadi"); return; }
