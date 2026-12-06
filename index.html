@@ -159,7 +159,7 @@ function davrPanel(cur, fn, hammasi) {
   const oral = String(cur).indexOf('..') > 0 ? String(cur).split('..') : null, bk = new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10);
   return '<div class="chips">' + (hammasi ? [['barcha', 'Hammasi']] : []).concat(DV_L).map(([k, t]) => '<button class="chip' + (k === cur ? ' on' : '') + '" onclick="' + fn + '(\'' + k + '\')">' + t + '</button>').join('') +
     '<button class="chip' + (oral ? ' on' : '') + '" onclick="this.parentNode.nextSibling.style.display=\'flex\'">📅 Sana</button></div>' +
-    '<div style="display:' + (oral ? 'flex' : 'none') + ';gap:6px;align-items:center;margin:0 0 8px"><input type="date" class="dn" value="' + (oral ? oral[0] : '') + '" max="' + bk + '" style="flex:1;min-width:0"><span style="color:var(--k)">–</span><input type="date" class="dg" value="' + (oral ? oral[1] : '') + '" max="' + bk + '" style="flex:1;min-width:0"><button class="btn kichik" onclick="davrQoy(this,\'' + fn + '\')">OK</button></div>';
+    '<div style="display:' + 'flex' + ';gap:6px;align-items:center;margin:0 0 8px"><input type="date" class="dn" value="' + (oral ? oral[0] : '') + '" max="' + bk + '" style="flex:1;min-width:0"><span style="color:var(--k)">–</span><input type="date" class="dg" value="' + (oral ? oral[1] : '') + '" max="' + bk + '" style="flex:1;min-width:0"><button class="btn kichik" onclick="davrQoy(this,\'' + fn + '\')">OK</button></div>';
 }
 function davrQoy(b, fn) { const r = b.parentNode, a = r.querySelector('.dn').value, c = r.querySelector('.dg').value; if (!a || !c || a > c) return toast("Sanani to'g'ri tanlang: dan ≤ gacha"); window[fn](a + '..' + c); }
 function davrOral(cur) {
