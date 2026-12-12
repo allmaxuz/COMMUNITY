@@ -233,22 +233,22 @@ async function yozishma(kanal, conv, mijoz) {
     r.xabarlar.forEach(m => {
       const s = sana(m.ms); if (s !== kun) { kun = s; h += '<div class="kun">' + s + '</div>'; }
       const ovoz = m.ovoz ? '\n' + (m.turi === 'rasm' ? '📷 ' : '🎤 ') + m.ovoz : (!m.matn && m.turi && m.turi !== 'matn' ? '[' + m.turi + ']' : '');
-      h += '<div class="ms ' + (m.kim === 'Biz' ? 'mb' : 'mm') + '">' + esc(m.matn) + esc(ovoz) + '<small>' + vaqt(m.ms) + (m.kim === 'Biz' ? ' · 🏪 Biz' : '') + '</small></div>';
+      h += '<div class="ms ' + (m.kim === 'Biz' ? 'mb' : 'mm') + '"' + (m.kim !== 'Biz' && m.xid ? ' style="cursor:pointer" title="Bosing — shu xabarga javob" onclick="dmYoz(' + esc(JSON.stringify(kanal)) + ',' + esc(JSON.stringify(conv)) + ',' + esc(JSON.stringify(mijoz)) + ',' + esc(JSON.stringify(m.xid)) + ',' + esc(JSON.stringify(String(m.matn || (m.turi ? '[' + m.turi + ']' : '')).slice(0, 150))) + ')"' : '') + '>' + esc(m.matn) + esc(ovoz) + '<small>' + vaqt(m.ms) + (m.kim === 'Biz' ? ' · 🏪 Biz' : '') + '</small></div>';
     });
-    E.innerHTML = (h || '<div class="yuk">Xabar topilmadi</div>') +
+    E.innerHTML = (h ? '<div style="color:#888;font-size:12px;text-align:center;margin:4px 0">Mijoz xabarini bosing — aynan shu xabarga javob (reply) yoziladi</div>' + h : '<div class="yuk">Xabar topilmadi</div>') +
       '<div class="row" style="position:sticky;bottom:80px"><button class="btn" onclick="dmYoz(' + esc(JSON.stringify(kanal)) + ',' + esc(JSON.stringify(conv)) + ',' + esc(JSON.stringify(mijoz)) + ')">✍️ Javob</button><button class="btn btn2" onclick="tabla(\'dastafka\')">📦 Dastafka</button><button class="btn btn2" onclick="bet(karta,' + esc(JSON.stringify(mijoz.split(' @')[0])) + ')">👤 Karta</button><button class="btn btn2" onclick="aiSor(' + esc(JSON.stringify(mijoz + ' ga nima deb javob yozay? Yozishmasini o\'qib taklif ber.')) + ')">🤖 Nima deb yozay</button></div>';
     window.scrollTo(0, document.body.scrollHeight);
   } catch (e) { if (JIM) return; E.innerHTML = ''; xato(e); }
 }
 
 // 12.12.2026: Direct / Telegram'ga ilovadan javob (kommentlardek)
-function dmYoz(kanal, conv, mijoz) {
-  const m = modal('<b>✍️ ' + esc(mijoz) + ' ga javob</b><p style="color:#bbb">' + (kanal === 'Instagram' ? '📸 Instagram Direct' : '✈️ Telegram') + ' · mijozga shu zahoti boradi</p><textarea id="dt" placeholder="Javob…"></textarea><button class="btn" id="dy">✅ Yuborish</button>');
+function dmYoz(kanal, conv, mijoz, xid, iqt) {
+  const m = modal('<b>✍️ ' + esc(mijoz) + ' ga javob</b><p style="color:#bbb">' + (kanal === 'Instagram' ? '📸 Instagram Direct' : '✈️ Telegram') + ' · mijozga shu zahoti boradi</p>' + (xid ? '<div style="border-left:3px solid #22c55e;padding:4px 8px;margin:6px 0;color:#ccc;font-size:13px">↩️ ' + esc(iqt || 'xabar') + '</div>' : '') + '<textarea id="dt" placeholder="Javob…"></textarea><button class="btn" id="dy">✅ Yuborish</button>');
   m.querySelector('#dy').onclick = async () => {
     const t = m.querySelector('#dt').value.trim(); if (!t) return toast('Matn yozing');
     if (!await tasdiq(mijoz + ' ga yuboriladi:\n\n«' + t + '»\n\nYuborilsinmi?')) return;
     const b = m.querySelector('#dy'); b.disabled = true; b.textContent = '⏳';
-    try { await api('dmJavob', { kanal, conv, matn: t }); m.remove(); toast('✅ Yuborildi'); yozishma(kanal, conv, mijoz); }
+    try { await api('dmJavob', { kanal, conv, matn: t, xid: xid || '' }); m.remove(); toast('✅ Yuborildi'); yozishma(kanal, conv, mijoz); }
     catch (e) { b.disabled = false; b.textContent = '✅ Yuborish'; toast('❌ ' + e.message); }
   };
 }
