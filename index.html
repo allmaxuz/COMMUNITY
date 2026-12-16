@@ -324,16 +324,23 @@ function dsForma() {
   ['ism', 'vil', 'manzil', 'ilova', 'sotuvchi'].forEach(id => { const el = $('#' + id); if (el) el.onchange = () => DS.m[id === 'vil' ? 'viloyat' : id] = el.value; });
 }
 function dsTovarQosh() { DS.tv.push({ barkod: '', narx: '', model: '', mahsulot: '', olcham: '', rang: '', soni: 1 }); dsForma(); }
-async function dsRasm(e) {
-  const fl = [...e.target.files]; $('#ocr').innerHTML = '<div class="yuk">⏳ yorliq o\'qilmoqda…</div>';
-  for (const f of fl) {
-    try {
-      const k = await kichrayt(f), r = (await api('ocr', { b64: k.b64, mime: k.mime })) || [];
-      r.forEach(x => DS.tv.push({ barkod: x.barkod || x.xatoBk, narx: x.narx, model: x.nom, mahsulot: x.taklif >= 0 ? SHB.mah[x.taklif] : '', olcham: '', rang: '', soni: 1, xato: !x.barkod }));
-      if (!r.length) toast('Rasmda barkod topilmadi');
-    } catch (x) { toast('❌ ' + (f.name || 'rasm') + ': ' + ((x && x.message) || "rasmni o'qib bo'lmadi, qayta urinib ko'ring")); }
-  }
-  dsForma(); if (DS.tv.some(x => x.xato)) toast('⚠️ Ba\'zi barkodlar tekshiruvdan o\'tmadi — tekshiring');
+async function dsRasm(e) {                                     // 16.12.2026: hamma rasm BIR VAQTDA o'qiladi (ketma-ket emas)
+  const fl = [...e.target.files]; if (!fl.length) return;
+  let tayyor = 0; const hol = () => $('#ocr').innerHTML = '<div class="yuk">⏳ yorliq o\'qilmoqda… ' + tayyor + '/' + fl.length + '</div>'; hol();
+  const nat = await Promise.all(fl.map(async (f, n) => {
+    try { const k = await kichrayt(f), r = (await api('ocr', { b64: k.b64, mime: k.mime })) || []; return { n, r }; }
+    catch (x) { return { n, xato: (x && x.message) || "o'qib bo'lmadi" }; }
+    finally { tayyor++; if ($('#ocr')) hol(); }
+  }));
+  const yoq = [];
+  nat.forEach(o => {
+    if (o.xato) return yoq.push((o.n + 1) + '-rasm: ' + o.xato);
+    if (!o.r.length) return yoq.push((o.n + 1) + '-rasm: barkod topilmadi');
+    o.r.forEach(x => DS.tv.push({ barkod: x.barkod || x.xatoBk, narx: x.narx, model: x.nom, mahsulot: x.taklif >= 0 ? SHB.mah[x.taklif] : '', olcham: '', rang: '', soni: 1, xato: !x.barkod }));
+  });
+  dsForma();
+  if (yoq.length) $('#ocr').innerHTML = '<div class="xato">⚠️ ' + yoq.map(esc).join('<br>') + '<br>Shu rasmni qayta tanlang yoki «➕ Qo\'lda tovar».</div>';
+  if (DS.tv.some(x => x.xato)) toast('⚠️ Ba\'zi barkodlar tekshiruvdan o\'tmadi — tekshiring');
 }
 // 16.12.2026: rasm ochilmasa (HEIC, Telegram WebView) — boshqa yo'l bilan ochadi; bo'lmasa aslini yuboradi
 function kichrayt(f) {
