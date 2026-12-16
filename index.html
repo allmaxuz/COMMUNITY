@@ -328,15 +328,27 @@ async function dsRasm(e) {
   const fl = [...e.target.files]; $('#ocr').innerHTML = '<div class="yuk">⏳ yorliq o\'qilmoqda…</div>';
   for (const f of fl) {
     try {
-      const b64 = await kichrayt(f), r = await api('ocr', { b64, mime: 'image/jpeg' });
+      const k = await kichrayt(f), r = (await api('ocr', { b64: k.b64, mime: k.mime })) || [];
       r.forEach(x => DS.tv.push({ barkod: x.barkod || x.xatoBk, narx: x.narx, model: x.nom, mahsulot: x.taklif >= 0 ? SHB.mah[x.taklif] : '', olcham: '', rang: '', soni: 1, xato: !x.barkod }));
       if (!r.length) toast('Rasmda barkod topilmadi');
-    } catch (x) { toast('❌ ' + x.message); }
+    } catch (x) { toast('❌ ' + (f.name || 'rasm') + ': ' + ((x && x.message) || "rasmni o'qib bo'lmadi, qayta urinib ko'ring")); }
   }
   dsForma(); if (DS.tv.some(x => x.xato)) toast('⚠️ Ba\'zi barkodlar tekshiruvdan o\'tmadi — tekshiring');
 }
+// 16.12.2026: rasm ochilmasa (HEIC, Telegram WebView) — boshqa yo'l bilan ochadi; bo'lmasa aslini yuboradi
 function kichrayt(f) {
-  return new Promise((ok, no) => { const img = new Image(), u = URL.createObjectURL(f); img.onload = () => { const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = img.width * k; c.height = img.height * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', .85).split(',')[1]); URL.revokeObjectURL(u); }; img.onerror = no; img.src = u; });
+  const chiz = (img, w, h) => { const k = Math.min(1, 1600 / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return { b64: c.toDataURL('image/jpeg', .85).split(',')[1], mime: 'image/jpeg' }; };
+  const oqi = () => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => no(new Error("Faylni o'qib bo'lmadi")); r.readAsDataURL(f); });
+  const rasm = src => new Promise((ok, no) => { const img = new Image(); img.onload = () => ok(img); img.onerror = () => no(new Error('rasm ochilmadi')); img.src = src; });
+  return (async () => {
+    try { if (window.createImageBitmap) { const b = await createImageBitmap(f); return chiz(b, b.width, b.height); } } catch (e) {}
+    const u = URL.createObjectURL(f);
+    try { const img = await rasm(u); return chiz(img, img.naturalWidth, img.naturalHeight); } catch (e) {} finally { URL.revokeObjectURL(u); }
+    const d = await oqi();
+    try { const img = await rasm(d); return chiz(img, img.naturalWidth, img.naturalHeight); } catch (e) {}
+    if (f.size > 4e6) throw new Error('Rasm ochilmadi va juda katta (' + Math.round(f.size / 1e6) + ' MB) — skrinshot qilib yuboring');
+    return { b64: d.split(',')[1], mime: f.type || 'image/jpeg' };   // aslini yuboramiz — server o'zi o'qiydi
+  })();
 }
 async function dsYoz() {
   const m = { telefon: $('#tel').value, ism: $('#ism').value, viloyat: $('#vil').value, manzil: $('#manzil').value, ilova: $('#ilova').value, sotuvchi: $('#sotuvchi') ? $('#sotuvchi').value : '' };
