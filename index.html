@@ -45,6 +45,7 @@ label{font-size:11.5px;color:var(--k);display:block;margin-top:6px}
 .dq .av{position:relative;width:46px;height:46px;font-size:17px}
 .dq .av i{position:absolute;right:-4px;bottom:-3px;font-style:normal;font-size:8.5px;font-weight:800;background:#111;color:#fff;border-radius:6px;padding:1px 3px;border:1px solid #333}
 .dv{color:#ff5a5a;font-weight:800}.dn0{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff3b30;margin-top:5px}
+.dse{margin-top:5px;border:1px solid #3a3a3a;background:#1d1d1d;color:#ddd;border-radius:12px;font-size:11px;font-weight:700;padding:5px 9px;cursor:pointer}
 .dh{font-size:12px;font-weight:800;padding:8px 6px 4px;color:#ff6b6b}.dh.ok{color:#8a8a8a}
 .dtop{display:flex;gap:4px;flex-wrap:wrap;margin:2px 0 6px}
 .dcomp{position:fixed;left:0;right:0;bottom:64px;background:#0d0d0d;border-top:1px solid #222;padding:8px 10px;z-index:8}
@@ -279,7 +280,7 @@ function dmQator(c) {
   return '<div class="dq' + (jv ? ' dj' : '') + '" onclick="bet(dmChat,' + esc(JSON.stringify(c.kanal)) + ',' + esc(JSON.stringify(c.conv)) + ',' + esc(JSON.stringify(ism)) + ',' + esc(JSON.stringify(String(c.tel || ''))) + ')">' +
     '<div class="av ' + (ig ? 'ig' : 'tg') + '">' + esc((ism.replace(/^@/, '')[0] || '?').toUpperCase()) + '<i>' + (ig ? 'IG' : 'TG') + '</i></div>' +
     '<div class="m"><b>' + esc(ism) + '</b><span>' + (c.kim === 'Biz' ? 'Siz: ' : '') + esc(c.matn || '…') + '</span></div>' +
-    '<div class="r">' + (jv ? '<span class="dv">' + jv.daq + ' daq</span>' + (jv.oluvchi ? '<br><small>🙋 ' + esc(jv.oluvchi) + '</small>' : '') + '<br><span class="dn0"></span>' : sana(c.ms) + '<br>' + vaqt(c.ms)) + '</div></div>';
+    '<div class="r">' + (jv ? '<span class="dv">' + jv.daq + ' daq</span>' + (jv.oluvchi ? '<br><small>🙋 ' + esc(jv.oluvchi) + '</small>' : '') + (jv.kalit ? '<br><button class="dse" onclick="event.stopPropagation();dmTez(' + esc(JSON.stringify(jv.kalit)) + ',' + esc(JSON.stringify(c.conv)) + ',this)">✓ Shart emas</button>' : '<br><span class="dn0"></span>') : sana(c.ms) + '<br>' + vaqt(c.ms)) + '</div></div>';
 }
 async function direct(f) {
   if (f) { DF = f; DSAH = 0; }
@@ -315,7 +316,7 @@ async function dmChat(kanal, conv, mijoz, tel) {
     const a = JSON.stringify, q = x => esc(a(x));
     E.innerHTML = '<div class="dtop">' +
       '<button class="btn kichik" onclick="dmOch(' + q(url) + ')">↗️ ' + (ig ? "Instagram'da ochish" : "Telegram'da ochish") + '</button>' +
-      (jv && jv.kalit ? '<button class="btn kichik btn2" onclick="dmOlaman(' + q(jv.kalit) + ',' + q(kanal) + ',' + q(conv) + ',' + q(mijoz) + ',' + q(tel) + ')">🙋 ' + (jv.oluvchi ? esc(jv.oluvchi) + ' oldi' : 'Men olaman') + '</button><button class="btn kichik btn2" onclick="dmShartEmas(' + q(jv.kalit) + ')">🚫 Javob shart emas</button>' : '') +
+      (jv && jv.kalit ? '<button class="btn kichik btn2" onclick="dmOlaman(' + q(jv.kalit) + ',' + q(kanal) + ',' + q(conv) + ',' + q(mijoz) + ',' + q(tel) + ')">🙋 ' + (jv.oluvchi ? esc(jv.oluvchi) + ' oldi' : 'Men olaman') + '</button><button class="btn kichik btn2" onclick="dmShartEmas(' + q(jv.kalit) + ')">✓ Yozish shart emas</button>' : '') +
       '</div>' + (jv ? '<div class="xato" style="background:#2a1212">🔴 ' + jv.daq + ' daqiqadan beri javob berilmagan</div>' : '') +
       (h || '<div class="yuk">Xabar topilmadi</div>') +
       '<div style="color:#777;font-size:11px;text-align:center;margin:8px 0">Mijoz xabarini bosing — aynan shu xabarga javob (reply) yoziladi</div><div style="height:150px"></div>' +
@@ -344,9 +345,18 @@ async function dmYubor(kanal, conv, mijoz, tel, url) {
 async function dmOlaman(kalit, kanal, conv, mijoz, tel) {
   try { const r = await api('menOlaman', { kalit }); toast(r.holat === 'oldingiz' ? '🙋 Siz oldingiz' : r.holat === 'band' ? '⛔ ' + r.kim + ' olgan' : '✅ Javob berilgan'); if (DJ[conv]) DJ[conv].oluvchi = r.kim || ''; dmChat(kanal, conv, mijoz, tel); } catch (e) { toast('❌ ' + e.message); }
 }
+// 23.12.2026: «Yozish shart emas» — bitta bosish, so'ramaydi. Mijoz «javob berilgan»ga o'tadi, yozishma o'chmaydi
 async function dmShartEmas(kalit) {
-  if (!await tasdiq("Bu mijozga javob shart emasmi?\nJavobsizlar ro'yxatidan chiqadi (yozishma o'chmaydi).")) return;
-  try { await api('jvYop', { kalit }); toast('🚫 Javobsizlardan chiqarildi'); orqaga(); } catch (e) { toast('❌ ' + e.message); }
+  try { await api('jvYop', { kalit }); toast('✓ Javob berilgan deb belgilandi'); orqaga(); } catch (e) { toast('❌ ' + e.message); }
+}
+async function dmTez(kalit, conv, b) {
+  const q = b.closest('.dq'); b.disabled = true; b.textContent = '⏳';
+  try {
+    await api('jvYop', { kalit }); DJ[conv] = null;
+    if (q) { q.classList.remove('dj'); q.querySelector('.r').innerHTML = '<span style="color:#4fbf5e">✓ belgilandi</span>'; }
+    toast('✓ Javob berilgan deb belgilandi');
+    setTimeout(() => { if ($('#dl')) direct(); }, 1200);
+  } catch (e) { b.disabled = false; b.textContent = '✓ Shart emas'; toast('❌ ' + e.message); }
 }
 
 // 12.12.2026: Direct / Telegram'ga ilovadan javob (kommentlardek)
