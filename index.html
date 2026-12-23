@@ -36,6 +36,23 @@ label{font-size:11.5px;color:var(--k);display:block;margin-top:6px}
 .ms{max-width:82%;border-radius:16px;padding:8px 12px;margin:5px 0;font-size:13.5px;line-height:1.4;white-space:pre-wrap;word-break:break-word}
 .ms small{display:block;font-size:10px;opacity:.6;margin-top:3px}
 .mm{background:#262626}.mb{background:var(--y);color:var(--q);margin-left:auto}
+/* 📨 Direct (23.12.2026) */
+.dq{display:flex;gap:11px;align-items:center;padding:10px 6px;border-bottom:1px solid #222;cursor:pointer}
+.dq.dj{background:rgba(255,59,48,.07)}
+.dq .m{flex:1;min-width:0}.dq .m b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dq .m span{display:block;color:#9a9a9a;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dq.dj .m span{color:#eee;font-weight:600}
+.dq .r{text-align:right;font-size:11px;color:#999;flex:none}.dq .r small{font-size:10px;color:#bbb}
+.dq .av{position:relative;width:46px;height:46px;font-size:17px}
+.dq .av i{position:absolute;right:-4px;bottom:-3px;font-style:normal;font-size:8.5px;font-weight:800;background:#111;color:#fff;border-radius:6px;padding:1px 3px;border:1px solid #333}
+.dv{color:#ff5a5a;font-weight:800}.dn0{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff3b30;margin-top:5px}
+.dh{font-size:12px;font-weight:800;padding:8px 6px 4px;color:#ff6b6b}.dh.ok{color:#8a8a8a}
+.dtop{display:flex;gap:4px;flex-wrap:wrap;margin:2px 0 6px}
+.dcomp{position:fixed;left:0;right:0;bottom:64px;background:#0d0d0d;border-top:1px solid #222;padding:8px 10px;z-index:8}
+.dcomp .dr{font-size:12px;color:#ccc;border-left:3px solid var(--y);padding:3px 8px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
+.dcomp .dr span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.dcomp .dr b{cursor:pointer;padding:0 4px}
+.dcomp .dw{display:flex;gap:8px;align-items:flex-end}
+.dcomp textarea{flex:1;min-height:42px;max-height:120px;margin:0;border-radius:21px;padding:10px 14px;resize:none}
+.dcomp button{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--y);color:var(--q);font-size:18px;font-weight:800}
 .kun{text-align:center;font-size:11px;color:var(--k);margin:10px 0 4px}
 .tab{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(10,10,10,.97);border-top:1px solid #222;padding:6px 2px 12px;z-index:9}
 .tab button{flex:1;background:none;border:0;color:#8a8a8a;font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -71,7 +88,7 @@ details p{white-space:pre-wrap;color:#ccc;font-size:13px;line-height:1.5}
 <div class="top"><div class="lg">«</div><div><b id="sarl">Community</b><small id="ost">yuklanmoqda…</small></div><button class="orq" id="orq" style="display:none" onclick="orqaga()">←</button></div>
 <main id="ekran"><div class="yuk">⏳</div></main>
 <nav class="tab" id="tab">
- <button data-t="asosiy" class="on"><em>🏠</em>Asosiy</button><button data-t="xabarlar"><em>💬</em>Xabarlar</button>
+ <button data-t="asosiy" class="on"><em>🏠</em>Asosiy</button><button data-t="direct"><em>📨</em>Direct</button><button data-t="xabarlar"><em>💬</em>Xabarlar</button>
  <button data-t="dastafka"><em>📦</em>Dastafka</button><button data-t="ai"><em class="ai">🤖</em>AI</button><button data-t="koproq"><em>☰</em>Ko'proq</button>
 </nav>
 <script>
@@ -123,10 +140,10 @@ const YANGILASH_SON = 10;
 setInterval(() => {
   if (document.hidden || JIM || document.querySelector('.modal')) return;
   const f = document.activeElement; if (f && /INPUT|TEXTAREA|SELECT/.test(f.tagName)) return;
-  const t = tarix[tarix.length - 1]; if (!t || [asosiy, xabarlar, yozishma].indexOf(t[0]) < 0) return;
+  const t = tarix[tarix.length - 1]; if (!t || [asosiy, xabarlar, yozishma, direct, dmChat].indexOf(t[0]) < 0) return;
   const y = window.scrollY, pastda = window.innerHeight + y >= document.body.scrollHeight - 40;
   const my = NAV; JIM = true; pill('🔄 yangilanmoqda…');
-  Promise.resolve(t[0](...t[1])).catch(() => {}).finally(() => { if (my !== NAV) return; JIM = false; pill(''); snap(t[0], t[1]); window.scrollTo(0, t[0] === yozishma && pastda ? document.body.scrollHeight : y); });
+  Promise.resolve(t[0](...t[1])).catch(() => {}).finally(() => { if (my !== NAV) return; JIM = false; pill(''); snap(t[0], t[1]); window.scrollTo(0, (t[0] === yozishma || t[0] === dmChat) && pastda ? document.body.scrollHeight : y); });
 }, YANGILASH_SON * 1000);
 function sarl(a, b) { $('#sarl').textContent = a; $('#ost').textContent = b || ''; }
 function bet(fn, ...a) {
@@ -137,7 +154,7 @@ function bet(fn, ...a) {
   Promise.resolve(fn(...a)).catch(() => {}).finally(() => { if (my !== NAV) return; JIM = false; pill(''); snap(fn, a); });
 }
 function orqaga() { tarix.pop(); const x = tarix.pop(); if (x) bet(x[0], ...x[1]); }
-function tabla(t) { document.querySelectorAll('.tab button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); tarix = []; bet({ asosiy, xabarlar, dastafka, ai: aiBet, koproq }[t]); }
+function tabla(t) { document.querySelectorAll('.tab button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); tarix = []; bet({ asosiy, direct, xabarlar, dastafka, ai: aiBet, koproq }[t]); }
 document.querySelectorAll('.tab button').forEach(b => b.onclick = () => tabla(b.dataset.t));
 function modal(html) { const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = '<div>' + html + '</div>'; m.onclick = e => { if (e.target === m) m.remove(); }; document.body.appendChild(m); return m; }
 function soraMatn(savol, variant) {
@@ -239,6 +256,97 @@ async function yozishma(kanal, conv, mijoz) {
       '<div class="row" style="position:sticky;bottom:80px"><button class="btn" onclick="dmYoz(' + esc(JSON.stringify(kanal)) + ',' + esc(JSON.stringify(conv)) + ',' + esc(JSON.stringify(mijoz)) + ')">✍️ Javob</button><button class="btn btn2" onclick="tabla(\'dastafka\')">📦 Dastafka</button><button class="btn btn2" onclick="bet(karta,' + esc(JSON.stringify(mijoz.split(' @')[0])) + ')">👤 Karta</button><button class="btn btn2" onclick="aiSor(' + esc(JSON.stringify(mijoz + ' ga nima deb javob yozay? Yozishmasini o\'qib taklif ber.')) + ')">🤖 Nima deb yozay</button></div>';
     window.scrollTo(0, document.body.scrollHeight);
   } catch (e) { if (JIM) return; E.innerHTML = ''; xato(e); }
+}
+
+// ---------------- 📨 Direct (23.12.2026) — Instagram Direct uslubida: javobsizlar tepada, bosib ichida yozishib ketiladi. Xabarlar o'chmaydi ----------------
+let DF = 'hammasi', DQ = '', DSAH = 0, DJ = {}, DQR = {}, DREP = null;
+function dmHavola(kanal, mijoz, tel) {
+  const s = String(mijoz || '').trim();
+  if (kanal === 'Instagram') { const u = s.replace(/^@/, ''); return /^[A-Za-z0-9._]{1,30}$/.test(u) ? 'https://ig.me/m/' + u : 'https://www.instagram.com/direct/inbox/'; }
+  const n = (s.match(/@([A-Za-z0-9_]{4,32})/) || [])[1]; if (n) return 'https://t.me/' + n;
+  const t = String(tel || '').replace(/\D/g, ''); if (t.length >= 9) return 'https://t.me/+998' + t.slice(-9);
+  return '';
+}
+function dmOch(url) {
+  if (!url) return toast("Bu mijozning niki ham, raqami ham yo'q — shu yerdan yozing");
+  const w = window.Telegram && Telegram.WebApp;
+  try { if (w && /^https:\/\/t\.me\//.test(url) && w.openTelegramLink) return w.openTelegramLink(url); if (w && w.openLink) return w.openLink(url); } catch (e) {}
+  window.open(url, '_blank');
+}
+function dmQator(c) {
+  const jv = c.javobsiz, ism = String(c.mijoz || '?'), ig = c.kanal === 'Instagram';
+  DJ[c.conv] = jv || null;
+  return '<div class="dq' + (jv ? ' dj' : '') + '" onclick="bet(dmChat,' + esc(JSON.stringify(c.kanal)) + ',' + esc(JSON.stringify(c.conv)) + ',' + esc(JSON.stringify(ism)) + ',' + esc(JSON.stringify(String(c.tel || ''))) + ')">' +
+    '<div class="av ' + (ig ? 'ig' : 'tg') + '">' + esc((ism.replace(/^@/, '')[0] || '?').toUpperCase()) + '<i>' + (ig ? 'IG' : 'TG') + '</i></div>' +
+    '<div class="m"><b>' + esc(ism) + '</b><span>' + (c.kim === 'Biz' ? 'Siz: ' : '') + esc(c.matn || '…') + '</span></div>' +
+    '<div class="r">' + (jv ? '<span class="dv">' + jv.daq + ' daq</span>' + (jv.oluvchi ? '<br><small>🙋 ' + esc(jv.oluvchi) + '</small>' : '') + '<br><span class="dn0"></span>' : sana(c.ms) + '<br>' + vaqt(c.ms)) + '</div></div>';
+}
+async function direct(f) {
+  if (f) { DF = f; DSAH = 0; }
+  const f0 = DF; sarl('Direct', 'Instagram + Telegram · javobsizlar tepada');
+  if (!$('#dl')) E.innerHTML = '<input id="dqq" placeholder="🔎 Nik, ism yoki telefon" value="' + esc(DQ) + '">' + chipq([['hammasi', 'Hammasi'], ['ig', '📸 Instagram'], ['tg', '✈️ Telegram'], ['javobsiz', '🔴 Javobsiz']], DF, 'direct') + '<div id="dl"><div class="yuk">⏳</div></div>';
+  else E.querySelectorAll('.chips .chip').forEach(b => b.classList.toggle('on', (b.getAttribute('onclick') || '').indexOf("'" + DF + "'") > 0));
+  $('#dqq').onchange = e => { DQ = e.target.value; DSAH = 0; direct(); };
+  try {
+    let l = [], jami = 0;
+    for (let s = 0; s <= DSAH; s++) { const r = await api('chatlar', { filtr: f0, q: DQ, sahifa: s, davr: 'barcha' }); l = l.concat(r.royxat); jami = r.jami; if (r.royxat.length < 30) break; }
+    if (!$('#dl') || DF !== f0) return;
+    const jv = l.filter(c => c.javobsiz), ok = l.filter(c => !c.javobsiz);
+    $('#dl').innerHTML = (jv.length ? '<div class="dh">🔴 Javob berilmagan · ' + jv.length + '</div>' + jv.map(dmQator).join('') : (DF === 'javobsiz' ? '<div class="yuk">✅ Javobsiz mijoz yo\'q</div>' : '')) +
+      (ok.length ? '<div class="dh ok">Javob berilgan</div>' + ok.map(dmQator).join('') : '') +
+      (!l.length && DF !== 'javobsiz' ? '<div class="yuk">Topilmadi</div>' : '') +
+      (l.length < jami ? '<button class="btn btn2" onclick="DSAH++;direct()">⬇️ Yana ko\'rsatish (' + (jami - l.length) + ' ta)</button>' : '') +
+      '<div style="color:#777;font-size:11px;margin:6px 0 90px;text-align:center">' + jami + ' ta suhbat · har 10 soniyada o\'zi yangilanadi</div>';
+  } catch (e) { if (!$('#dl')) return; xato(e); }
+}
+function dmRep(xid, iqt) { DREP = xid ? { xid, iqt } : null; const r = $('#drep'); if (r) { r.style.display = DREP ? '' : 'none'; r.querySelector('span').textContent = DREP ? '↩️ ' + DREP.iqt : ''; } if (DREP) { const t = $('#dtx'); if (t) t.focus(); } }
+async function dmChat(kanal, conv, mijoz, tel) {
+  const ig = kanal === 'Instagram', jv = DJ[conv], url = dmHavola(kanal, mijoz, tel);
+  sarl(mijoz, ig ? '📸 Instagram Direct' : '✈️ Telegram'); yuk();
+  try {
+    const r = await api('yozishma', { kanal, conv });
+    let kun = '', h = '';
+    r.xabarlar.forEach(m => {
+      const s = sana(m.ms); if (s !== kun) { kun = s; h += '<div class="kun">' + s + '</div>'; }
+      const ovoz = m.ovoz ? (m.matn ? '\n' : '') + (m.turi === 'rasm' ? '📷 ' : '🎤 ') + m.ovoz : (!m.matn && m.turi && m.turi !== 'matn' ? '[' + m.turi + ']' : '');
+      const iqt = String(m.matn || m.ovoz || (m.turi ? '[' + m.turi + ']' : '')).slice(0, 120);
+      h += '<div class="ms ' + (m.kim === 'Biz' ? 'mb' : 'mm') + '"' + (m.kim !== 'Biz' && m.xid ? ' style="cursor:pointer" onclick="dmRep(' + esc(JSON.stringify(m.xid)) + ',' + esc(JSON.stringify(iqt)) + ')"' : '') + '>' + esc(m.matn) + esc(ovoz) + '<small>' + vaqt(m.ms) + (m.kim === 'Biz' ? ' · 🏪 Biz' : '') + '</small></div>';
+    });
+    const a = JSON.stringify, q = x => esc(a(x));
+    E.innerHTML = '<div class="dtop">' +
+      '<button class="btn kichik" onclick="dmOch(' + q(url) + ')">↗️ ' + (ig ? "Instagram'da ochish" : "Telegram'da ochish") + '</button>' +
+      (jv && jv.kalit ? '<button class="btn kichik btn2" onclick="dmOlaman(' + q(jv.kalit) + ',' + q(kanal) + ',' + q(conv) + ',' + q(mijoz) + ',' + q(tel) + ')">🙋 ' + (jv.oluvchi ? esc(jv.oluvchi) + ' oldi' : 'Men olaman') + '</button><button class="btn kichik btn2" onclick="dmShartEmas(' + q(jv.kalit) + ')">🚫 Javob shart emas</button>' : '') +
+      '</div>' + (jv ? '<div class="xato" style="background:#2a1212">🔴 ' + jv.daq + ' daqiqadan beri javob berilmagan</div>' : '') +
+      (h || '<div class="yuk">Xabar topilmadi</div>') +
+      '<div style="color:#777;font-size:11px;text-align:center;margin:8px 0">Mijoz xabarini bosing — aynan shu xabarga javob (reply) yoziladi</div><div style="height:150px"></div>' +
+      '<div class="dcomp"><div class="dr" id="drep" style="display:none"><span></span><b onclick="dmRep()">✕</b></div><div class="dw"><textarea id="dtx" rows="1" placeholder="Xabar yozing…"></textarea><button id="dsn" aria-label="Yuborish">➤</button></div></div>';
+    const tx = $('#dtx'); tx.value = DQR[conv] || '';
+    tx.oninput = () => { DQR[conv] = tx.value; tx.style.height = 'auto'; tx.style.height = Math.min(tx.scrollHeight, 120) + 'px'; };
+    if (DREP) dmRep(DREP.xid, DREP.iqt);
+    $('#dsn').onclick = () => dmYubor(kanal, conv, mijoz, tel, url);
+    window.scrollTo(0, document.body.scrollHeight);
+  } catch (e) { if (JIM) return; E.innerHTML = ''; xato(e); }
+}
+async function dmYubor(kanal, conv, mijoz, tel, url) {
+  const tx = $('#dtx'), t = (tx && tx.value || '').trim(); if (!t) return toast('Avval xabar yozing');
+  if (!await tasdiq(mijoz + ' ga yuboriladi:\n\n«' + t + '»' + (DREP ? '\n\n↩️ Javob: ' + DREP.iqt : '') + '\n\nYuborilsinmi?')) return;
+  const b = $('#dsn'); if (b) { b.disabled = true; b.textContent = '⏳'; }
+  try {
+    await api('dmJavob', { kanal, conv, matn: t, xid: DREP ? DREP.xid : '' });
+    DQR[conv] = ''; DREP = null; DJ[conv] = null; toast('✅ Yuborildi');
+    dmChat(kanal, conv, mijoz, tel);
+  } catch (e) {
+    if (b) { b.disabled = false; b.textContent = '➤'; }
+    if (/24 soat/.test(e.message)) { const m = modal('<b>⏰ Instagram 24 soat qoidasi</b><p style="color:#bbb">Mijoz 24 soatdan oldin yozgan — bu yerdan yuborib bo\'lmaydi. Instagram\'ning o\'zida yozing (matn nusxalandi).</p><button class="btn" id="dio">↗️ Instagram\'da ochish</button>'); try { navigator.clipboard.writeText(t); } catch (x) {} m.querySelector('#dio').onclick = () => { m.remove(); dmOch(url); }; }
+    else toast('❌ ' + e.message);
+  }
+}
+async function dmOlaman(kalit, kanal, conv, mijoz, tel) {
+  try { const r = await api('menOlaman', { kalit }); toast(r.holat === 'oldingiz' ? '🙋 Siz oldingiz' : r.holat === 'band' ? '⛔ ' + r.kim + ' olgan' : '✅ Javob berilgan'); if (DJ[conv]) DJ[conv].oluvchi = r.kim || ''; dmChat(kanal, conv, mijoz, tel); } catch (e) { toast('❌ ' + e.message); }
+}
+async function dmShartEmas(kalit) {
+  if (!await tasdiq("Bu mijozga javob shart emasmi?\nJavobsizlar ro'yxatidan chiqadi (yozishma o'chmaydi).")) return;
+  try { await api('jvYop', { kalit }); toast('🚫 Javobsizlardan chiqarildi'); orqaga(); } catch (e) { toast('❌ ' + e.message); }
 }
 
 // 12.12.2026: Direct / Telegram'ga ilovadan javob (kommentlardek)
