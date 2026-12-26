@@ -53,6 +53,7 @@ label{font-size:11.5px;color:var(--k);display:block;margin-top:6px}
 .dcomp .dr span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.dcomp .dr b{cursor:pointer;padding:0 4px}
 .dtj{display:flex;gap:6px;overflow-x:auto;padding-bottom:7px;scrollbar-width:none}.dtj::-webkit-scrollbar{display:none}
 .dtj button{flex:none;border:1px solid #333;background:#1a1a1a;color:#eee;border-radius:14px;padding:6px 11px;font-size:12px;white-space:nowrap}
+.dtj button.dai{background:var(--y);color:var(--q);border-color:var(--y);font-weight:800}
 .dcomp .dw{display:flex;gap:8px;align-items:flex-end}
 .dcomp textarea{flex:1;min-height:42px;max-height:120px;margin:0;border-radius:21px;padding:10px 14px;resize:none}
 .dcomp .dw button{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--y);color:var(--q);font-size:18px;font-weight:800}
@@ -327,14 +328,26 @@ async function dmChat(kanal, conv, mijoz, tel) {
     tx.oninput = () => { DQR[conv] = tx.value; tx.style.height = 'auto'; tx.style.height = Math.min(tx.scrollHeight, 120) + 'px'; };
     if (DREP) dmRep(DREP.xid, DREP.iqt);
     $('#dsn').onclick = () => dmYubor(kanal, conv, mijoz, tel, url);
-    dmTJ().then(l => { const b = $('#dtj'); if (b && l.length) b.innerHTML = l.map((x, i) => '<button onclick="dmTJQo(' + i + ')">' + esc(x.nomi) + '</button>').join(''); });
+    const aiB = '<button id="dai" class="dai" onclick="dmAI(' + esc(JSON.stringify(kanal)) + ',' + esc(JSON.stringify(conv)) + ')">🤖 AI</button>';
+    $('#dtj').innerHTML = aiB;
+    dmTJ().then(l => { const b = $('#dtj'); if (b) b.innerHTML = aiB + l.map((x, i) => '<button onclick="dmTJQo(' + i + ')">' + esc(x.nomi) + (x.l.length > 1 ? ' · ' + x.l.length : '') + '</button>').join(''); });
     window.scrollTo(0, document.body.scrollHeight);
   } catch (e) { if (JIM) return; E.innerHTML = ''; xato(e); }
 }
 // 26.12.2026: tayyor javoblar — «Tayyor javoblar» varag'idan (ilova uchun). Bosilsa matn yozish joyiga tushadi, o'zgartirib yuborasiz
 let TJ = null;
-async function dmTJ() { if (TJ) return TJ; try { const l = await api('tayyor'), s = {}; TJ = (l || []).filter(x => /ilova/i.test(x.qayerda || 'ilova') && !s[x.nomi] && (s[x.nomi] = 1)); } catch (e) { return []; } return TJ; }
-function dmTJQo(i) { const x = TJ && TJ[i], tx = $('#dtx'); if (!x || !tx) return; tx.value = (tx.value.trim() ? tx.value.trim() + '\n' : '') + x.matn; tx.dispatchEvent(new Event('input')); tx.focus(); }
+// 26.12: bir xil nomli qatorlar — bitta tugma, bosilsa variantlardan tanlaysiz (masalan «🔁 Qayta yozish» 5 xil). Birinchi tugma — 🤖 AI (shu yozishmani o'qib 3 variant)
+async function dmTJ() { if (TJ) return TJ; try { const l = await api('tayyor'), g = {}; TJ = []; (l || []).filter(x => /ilova/i.test(x.qayerda || 'ilova')).forEach(x => { if (!g[x.nomi]) { g[x.nomi] = { nomi: x.nomi, l: [] }; TJ.push(g[x.nomi]); } if (g[x.nomi].l.indexOf(x.matn) < 0) g[x.nomi].l.push(x.matn); }); } catch (e) { return []; } return TJ; }
+function dmQoy(m) { const tx = $('#dtx'); if (!tx) return; tx.value = (tx.value.trim() ? tx.value.trim() + '\n' : '') + m; tx.dispatchEvent(new Event('input')); tx.focus(); }
+function dmTanla(sar, l) { const m = modal('<b>' + esc(sar) + '</b><p style="color:#aaa;font-size:12px;margin:4px 0 8px">Bittasini bosing — yozish joyiga tushadi, o\'zgartirib yuborasiz</p>' + l.map((x, i) => '<div class="tv" data-i="' + i + '" style="white-space:pre-wrap">' + esc(x) + '</div>').join('')); m.querySelectorAll('.tv').forEach(d => d.onclick = () => { m.remove(); dmQoy(l[+d.dataset.i]); }); }
+function dmTJQo(i) { const x = TJ && TJ[i]; if (!x) return; if (x.l.length > 1) dmTanla(x.nomi, x.l); else dmQoy(x.l[0]); }
+let DMAI = {};
+async function dmAI(kanal, conv) {
+  const b = $('#dai'); if (b) { b.disabled = true; b.textContent = '⏳ AI o\'qiyapti…'; }
+  try { const r = await api('dmVariant', { kanal, conv }); DMAI[conv] = r.variantlar || []; if (!DMAI[conv].length) throw new Error('AI variant bermadi'); dmTanla('🤖 AI variantlari', DMAI[conv]); }
+  catch (e) { toast('❌ ' + e.message); }
+  finally { const b2 = $('#dai'); if (b2) { b2.disabled = false; b2.textContent = '🤖 AI'; } }
+}
 async function dmYubor(kanal, conv, mijoz, tel, url) {
   const tx = $('#dtx'), t = (tx && tx.value || '').trim(); if (!t) return toast('Avval xabar yozing');
   if (!await tasdiq(mijoz + ' ga yuboriladi:\n\n«' + t + '»' + (DREP ? '\n\n↩️ Javob: ' + DREP.iqt : '') + '\n\nYuborilsinmi?')) return;
