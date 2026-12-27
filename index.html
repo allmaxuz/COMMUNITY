@@ -548,7 +548,7 @@ async function aiYangi() { await api('aiYangi').catch(() => {}); AIX = []; aiBet
 // ---------------- ☰ Ko'proq ----------------
 function koproq() {
   sarl("Ko'proq", MEN.ism + ' · ' + MEN.rol);
-  const l = [['🔎', 'Qidirish va tahrir', 'telefon, ism, barkod', 'qidir'], ['📊', 'Savdo', "mahsulot, o'lcham, sotuvchi", 'savdo'], ['🏆', 'Reyting', "sotuvchilar: ball va o'rin", 'reyting'], ['📞', "Qo'ng'iroqlar", 'hamma telefon raqamlar: Tirox, Instagram, Telegram, MetaSell', 'qbBosh'], ['📊', "MetaSell qo'ng'iroq tahlili", "javobsiz, sifat, e'tirozlar", 'qongiroq'], ['🧭', 'Voronka', "bosqichlar, konversiya, AI maslahat", 'vrBosh'], ['❌', "Javobsiz qo'ng'iroqlar", "qo'ng'iroq qilgan, javob olmaganlar", 'vrJav'],
+  const l = [['🔎', 'Qidirish va tahrir', 'telefon, ism, barkod', 'qidir'], ['📊', 'Savdo', "mahsulot, o'lcham, sotuvchi", 'savdo'], ['🏆', 'Reyting', "sotuvchilar: dastafka bo'yicha", 'reyting'], ['📞', "Qo'ng'iroqlar", 'hamma telefon raqamlar: Tirox, Instagram, Telegram, MetaSell', 'qbBosh'], ['📊', "MetaSell qo'ng'iroq tahlili", "javobsiz, sifat, e'tirozlar", 'qongiroq'], ['🧭', 'Voronka', "bosqichlar, konversiya, AI maslahat", 'vrBosh'], ['❌', "Javobsiz qo'ng'iroqlar", "qo'ng'iroq qilgan, javob olmaganlar", 'vrJav'],
     ['👤', 'Mijoz kartasi', 'telefon yoki nik', 'kartaSor'], ['⏳', 'Javob tezligi', 'kim necha daqiqada', 'javobTez'], ['🔁', 'Qayta yozish', 'olmagan, lekin qiziqqanlar', 'qayta'],
     ['⏰', 'Eslatmalar', 'shaxsiy', 'eslatma'], ['💬', 'Tayyor javoblar', 'nusxa olish', 'tayyor'], ['⬇️', 'Yuklab olish', 'Excel botga keladi', 'yuklab']];
   if (MEN.rol !== 'Sotuvchi') l.push(['👥', 'Jamoa', 'odamlar va kodlar', 'jamoa'], ['⚙️', 'Tizim', 'holat, jurnal, tahrirlar', 'tizim']);
@@ -833,28 +833,31 @@ async function savdo(d) {
   } catch (e) { if (JIM) return; E.innerHTML = ''; xato(e); }
 }
 // ---------------- 🏆 Sotuvchilar reytingi ----------------
-let RTD = '7kun', RTK = 'hammasi';
+let RTD = 'bugun', RTK = 'hammasi';
 const RT_KL = [['hammasi', 'Hammasi'], ['Instagram', '📸 IG'], ['Telegram', '✈️ TG'], ['Target', '🎯 Target']];
+const RT_UZ = [['3oy', '3 oy'], ['6oy', '6 oy'], ['yil', 'Bu yil']];
 const rtPul = n => { n = Math.round(Number(n) || 0); return n >= 1e9 ? Math.round(n / 1e8) / 10 + ' mlrd' : n >= 1e6 ? Math.round(n / 1e5) / 10 + ' mln' : pul(n) + " so'm"; };
 function rtDavr(d) { RTD = d; reyting(); }
 function rtKanal(x) { RTK = x; reyting(); }
-function rtOch(el) { const d = el.querySelector('.rtd'); d.style.display = d.style.display === 'none' ? 'block' : 'none'; }
 async function reyting() {
-  sarl('🏆 Reyting', 'sotuvchilar'); yuk();
+  sarl('🏆 Reyting', 'dastafka bo\'yicha'); yuk();
   try {
     const r = await api('reyting', { davr: RTD, kanal: RTK }), med = ['🥇', '🥈', '🥉'];
-    const kn = '<div class="chips">' + RT_KL.map(([x, t]) => '<button class="chip' + (x === RTK ? ' on' : '') + '" onclick="rtKanal(\'' + x + '\')">' + t + '</button>').join('') + '</div>';
-    const q = s => '<div class="kt" onclick="rtOch(this)" style="cursor:pointer"><div style="display:flex;align-items:center;gap:10px">' +
+    const chip = (x, t, on, fn) => '<button class="chip' + (on ? ' on' : '') + '" onclick="' + fn + '(\'' + x + '\')">' + t + '</button>';
+    const uz = '<div class="chips">' + RT_UZ.map(([x, t]) => chip(x, t, x === RTD, 'rtDavr')).join('') + '</div>';
+    const kn = '<div class="chips">' + RT_KL.map(([x, t]) => chip(x, t, x === RTK, 'rtKanal')).join('') + '</div>';
+    const bx = (b, t, rang) => '<div style="flex:1;text-align:center;background:rgba(255,255,255,.05);border-radius:10px;padding:6px 2px"><div style="font-size:17px;font-weight:800;color:' + rang + '">' + b + '</div><div style="font-size:11px;color:var(--k)">' + t + '</div></div>';
+    const ok = '<div style="color:var(--k);font-size:13px">→</div>';
+    const q = s => '<div class="kt"><div style="display:flex;align-items:center;gap:10px">' +
       '<div style="font-size:26px;min-width:34px;text-align:center">' + (med[s.orin - 1] || s.orin) + '</div>' +
-      '<div style="flex:1;min-width:0"><b>' + esc(s.nom) + '</b><div style="font-size:12px;color:var(--k)">📦 ' + s.dast + ' · 🔁 ' + s.qyozdi + ' · ⚡ ' + (s.javobOrt == null ? '—' : s.javobOrt + ' daq') + '</div></div>' +
-      '<div style="font-size:22px;font-weight:800;color:var(--y)">' + s.ball + '</div></div>' +
-      '<div class="rtd" style="display:none;margin-top:8px"><div class="g2">' +
-      k('📦 Dastafka', s.dast, 'ball ' + s.bDast) + (r.sotuvchi ? '' : k('💰 Summa', rtPul(s.summa))) + k('↩️ Qaytdi', s.qaytdi) +
-      k('🔁 Qayta yozdi', s.qyozdi, 'ball ' + s.bQay) + k('💰 · 🤔 · ❌', s.qsavdo + ' · ' + s.qoyl + ' · ' + s.qrad, 'savdo · o\'ylayapti · rad') +
-      k('⚡ Javob', s.javobOrt == null ? '—' : s.javobOrt + ' daq', s.jN + ' javob · ball ' + s.bJav) + k('✅ Haqiqiy javob', s.haqOrt == null ? '—' : s.haqOrt + ' daq') + k('🙋 Men olaman', s.olgan) +
-      '</div></div></div>';
-    E.innerHTML = davrPanel(RTD, 'rtDavr') + kn + (r.royxat.length ? r.royxat.map(q).join('') : '<div class="kt">Bu davrda ma\'lumot yo\'q.</div>') +
-      '<div style="font-size:12px;color:var(--k);margin:10px 4px;line-height:1.5">Ball: 📦 dastafka 50% · 🔁 qayta yozish 30% · ⚡ javob 20%. Kartani bossangiz — batafsil.<br>⚡ javob taxminiy: «Men olaman» bo\'lsa o\'sha odamga, bo\'lmasa «Smena» bo\'yicha.</div>';
+      '<div style="flex:1;min-width:0"><b>' + esc(s.nom) + '</b>' +
+      (s.summa !== undefined ? '<div style="font-size:12px;color:var(--k)">💰 ' + rtPul(s.summa) + (s.qaytdi ? ' · ↩️ ' + s.qaytdi : '') + '</div>' : '') + '</div>' +
+      '<div style="text-align:right"><div style="font-size:24px;font-weight:800;color:var(--y)">📦 ' + s.dast + '</div><div style="font-size:11px;color:var(--k)">dastafka</div></div></div>' +
+      (r.ega ? '<div style="display:flex;align-items:center;gap:4px;margin-top:8px">' + bx('🔁 ' + s.qyozdi, 'qayta yozdi', 'inherit') + ok + bx('💬 ' + s.qjavob, 'javob berdi', 'inherit') + ok + bx('💰 ' + s.qsavdo, 'savdo', '#22c55e') + '</div>' +
+        (s.qoyl || s.qrad ? '<div style="font-size:11px;color:var(--k);margin-top:4px;text-align:right">🤔 ' + s.qoyl + ' o\'ylayapti · ❌ ' + s.qrad + ' rad</div>' : '') : '') +
+      '</div>';
+    E.innerHTML = davrPanel(RTD, 'rtDavr') + uz + kn + (r.royxat.length ? r.royxat.map(q).join('') : '<div class="kt">Bu davrda dastafka yo\'q.</div>') +
+      '<div style="font-size:12px;color:var(--k);margin:10px 4px;line-height:1.5">O\'rin — faqat dastafka soni bo\'yicha. Uzoq davrda eski dastafkalar ham qo\'shiladi.' + (r.ega ? '<br>🔁 voronka — faqat Ega ko\'radi.' : '') + '</div>';
   } catch (e) { if (JIM) return; E.innerHTML = ''; xato(e); }
 }
 let QD = 'bugun';
