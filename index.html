@@ -119,12 +119,12 @@ function api0(m, a) {
 }
 // Ekran almashganda eski so'rovning javobi yangi ekranni buzmasin: faqat o'qish so'rovlari tashlab yuboriladi
 let NAV = 0;
-const OQISH = /^(asosiy|xulosa|chatlar|yozishma|kommentlar|dastafkalar|savdo|qongiroq|karta|tahlil|tiroxTez|qbRoyxat|tiroxMijoz|tiroxXulosa|tirox|olSon|olTop|reklama|eslatmalar|tayyor|jamoa|tizim|javobTezligi|shablon|aiXarajat|qayta|qidir|telTop|vrJavobsiz|vrVoronka|vrKarta)$/;
+const OQISH = /^(asosiy|xulosa|chatlar|yozishma|kommentlar|dastafkalar|savdo|qongiroq|karta|tahlil|tiroxTez|qbRoyxat|tiroxMijoz|tiroxXulosa|tirox|olSon|olTop|reklama|eslatmalar|tayyor|jamoa|tizim|javobTezligi|shablon|aiXarajat|yillik|qayta|qidir|telTop|vrJavobsiz|vrVoronka|vrKarta)$/;
 function api(m, a) {
   const nav = NAV, p = api0(m, a);
   return OQISH.test(m) ? p.then(r => nav !== NAV ? new Promise(() => {}) : r, e => nav !== NAV ? new Promise(() => {}) : Promise.reject(e)) : p;
 }
-const KESH_YOQ = /^(aiBet|koproq)$/;
+const KESH_YOQ = /^(aiBet|koproq|yillik)$/;   // yillik: grafik (canvas) keshdan chiqmaydi
 function pill(t) {
   let p = document.getElementById('yan');
   if (!p) { p = document.createElement('div'); p.id = 'yan'; p.style.cssText = 'position:fixed;top:6px;right:8px;z-index:50;font-size:11px;padding:2px 8px;border-radius:10px;background:#1b7a43;color:#fff;opacity:.9;pointer-events:none'; document.body.appendChild(p); }
@@ -220,7 +220,8 @@ async function asosiy(d) {
       '<div style="margin-top:10px"><div style="display:flex;height:8px;border-radius:4px;overflow:hidden"><div style="width:' + ip + '%;background:#e879f9"></div><div style="width:' + (100 - ip) + '%;background:#38bdf8"></div></div><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--k);margin-top:3px"><span>📸 Instagram ' + ig + '</span><span>✈️ Telegram ' + tg + '</span></div></div></div>' +
       '<div class="kt"><div class="it" onclick="bet(javobTez)"><div class="m"><b>⏳ Javob tezligi</b></div><div class="r">' + (r.javobOrt == null ? '—' : "o'rtacha " + r.javobOrt + ' daq') + ' ›</div></div>' +
       '</div>' +
-      '<div class="g2">' + k('🎯 Target', r.target, '1 SMS ' + (r.smsNarx == null ? '—' : String(r.smsNarx).replace('.', ',')) + ' $') + k('🗨 Komment', r.komment, 'botdan javob: ' + r.kommentBot) + k("📞 Qo'ng'iroq", r.qongiroq, 'javobsiz: ' + r.javobsizQ) + k('🔴 Kech javob', r.kech, '') + '</div>';
+      '<div class="g2">' + k('🎯 Target', r.target, '1 SMS ' + (r.smsNarx == null ? '—' : String(r.smsNarx).replace('.', ',')) + ' $') + k('🗨 Komment', r.komment, 'botdan javob: ' + r.kommentBot) + k("📞 Qo'ng'iroq", r.qongiroq, 'javobsiz: ' + r.javobsizQ) + k('🔴 Kech javob', r.kech, '') + '</div>' +
+      (ega ? '<div class="kt"><div class="it" onclick="bet(yillik)"><div class="m"><b>🏆 Yillik hisobot</b><span>2024 · 2025 · 2026 solishtiruvi</span></div><div class="r">›</div></div></div>' : '');   // 31.12: faqat Ega
     try { localStorage.setItem(KK, E.innerHTML); } catch (e) {}
   } catch (e) { if (JIM) return; if (kesh) { $('#ost').textContent = "⚠️ eski ma'lumot"; return; } E.innerHTML = ''; xato(e); }
 }
@@ -856,6 +857,53 @@ async function reyting() {
       '<div style="font-size:12px;color:var(--k);margin:10px 4px;line-height:1.5">O\'rin — dastafka soni bo\'yicha. 🎯 — qayta yozilgan mijozlardan nechtasi 💰 savdo bo\'ldi. Uzoq davrda eski dastafkalar ham qo\'shiladi.</div>';
   } catch (e) { if (JIM) return; E.innerHTML = ''; xato(e); }
 }
+// ---------------- 🏆 Yillik (faqat Ega) — 31.12.2026 ----------------
+let YIL = 2026, YIL_R = null, YIL_G = [];
+function grafikYukla() {
+  if (window.Chart) return Promise.resolve();
+  return new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js'; s.onload = ok; s.onerror = () => no(new Error("Grafik kutubxonasi yuklanmadi")); document.head.appendChild(s); });
+}
+function yilTanla(y) { YIL = +y; yilChiz(); }
+async function yillik() {
+  sarl('🏆 Yillik', '2024 · 2025 · 2026'); yuk();
+  try { const [r] = await Promise.all([api('yillik', {}), grafikYukla()]); YIL_R = r; yilChiz(); } catch (e) { if (JIM) return; E.innerHTML = ''; xato(e); }
+}
+function yilChiz() {
+  const r = YIL_R; if (!r) return;
+  const Y = [2024, 2025, 2026], R = { 2024: '#6b7280', 2025: '#e5e5e5', 2026: '#4FBF5E' };
+  const OYT = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr'];
+  const A = y => r.A[y] || [], tot = (y, k) => A(y).reduce((s, x) => s + (x[k] || 0), 0), kun = y => A(y).reduce((s, x) => s + (x.k || 0), 0);
+  const mln = x => (x / 1e6).toFixed(1).replace('.', ',') + ' mln';
+  const f = (a, b) => !b ? '' : a >= b ? '<span class="up">▲ ' + Math.round((a / b - 1) * 100) + '%</span>' : '<span class="dn">▼ ' + Math.round((1 - a / b) * 100) + '%</span>';
+  const p = YIL - 1, bor = Y.indexOf(p) >= 0;
+  const kp = (v, t, oz) => '<div style="background:var(--q);border-radius:12px;padding:10px"><b style="font-size:20px">' + v + '</b><div style="font-size:11px;color:var(--k)">' + t + (oz ? ' · ' + oz + ' ' + p + ' ga' : '') + '</div></div>';
+  const S = tot(YIL, 's'), D = tot(YIL, 'd'), Sp = tot(p, 's'), Dp = tot(p, 'd');
+  const tbl = (sar, q) => '<table style="width:100%;border-collapse:collapse;font-size:12px"><tr>' + sar.map((x, i) => '<th style="color:var(--k);font-weight:500;text-align:' + (i ? 'right' : 'left') + ';padding:5px 3px">' + x + '</th>').join('') + '</tr>' +
+    q.map(z => '<tr>' + z.map((x, i) => '<td style="border-top:1px solid var(--q3);padding:5px 3px;text-align:' + (i ? 'right' : 'left') + '">' + x + '</td>').join('') + '</tr>').join('') + '</table>';
+  const HK = ['Yak', 'Dush', 'Sesh', 'Chor', 'Pay', 'Juma', 'Shan'];
+  YIL_G.forEach(g => { try { g.destroy(); } catch (e) {} }); YIL_G = [];
+  E.innerHTML = chipq(Y.map(y => [String(y), String(y)]), String(YIL), 'yilTanla') +
+    '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px">' +
+    kp(mln(S), 'savdo', bor && f(S, Sp)) + kp(pul(D), 'dastafka', bor && f(D, Dp)) + kp(D ? pul(S / D) : '—', "o'rtacha chek", bor && Dp && f(S / D, Sp / Dp)) + kp(kun(YIL) ? pul(S / kun(YIL)) : '—', "kuniga o'rtacha", bor && kun(p) && f(S / kun(YIL), Sp / kun(p))) + '</div>' +
+    '<div class="kt"><b>Oylik savdo, mln so\'m</b><canvas id="yg1" height="220"></canvas></div>' +
+    '<div class="kt"><b>Dastafka soni</b><canvas id="yg2" height="170"></canvas></div>' +
+    '<div class="kt"><b>Oyma-oy</b>' + tbl(['Oy', '2024', '2025', '2026', ''], OYT.map((o, m) => [o, A(2024)[m] && A(2024)[m].k ? mln(A(2024)[m].s) : '—', mln(A(2025)[m].s), '<b>' + mln(A(2026)[m].s) + '</b>', f(A(2026)[m].s, A(2025)[m].s)]).concat([['<b>Jami</b>'].concat(Y.map(y => '<b>' + mln(tot(y, 's')) + '</b>'), [f(tot(2026, 's'), tot(2025, 's'))])])) + '</div>' +
+    '<div class="kt"><b>Hafta kunlari · kunlik o\'rtacha, mln</b><canvas id="yg3" height="150"></canvas></div>' +
+    '<div class="kt"><b>Eng yaxshi 10 kun</b>' + tbl(['Sana', '📦', 'Savdo'], r.top.map(x => { const d = new Date(x.sana + 'T12:00'); return [x.sana.split('-').reverse().join('.') + ' <span style="color:var(--k)">' + HK[d.getDay()] + '</span>', x.d, pul(x.s)]; })) + '</div>' +
+    '<div class="kt"><b>2024–2025: eng ko\'p ketgan mahsulotlar</b>' + tbl(['Mahsulot', '2024', '2025', 'Jami'], r.mah.map(x => [esc(x.n), x.a, x.b, '<b>' + (x.a + x.b) + '</b>'])) + '</div>' +
+    '<div class="kt"><b>Eng ko\'p ketgan barkodlar</b>' + tbl(['Barkod', 'Mahsulot', 'Dona'], r.bar.map(x => [esc(x.b), esc(x.n) + (x.m ? ' <span style="color:var(--k)">' + esc(x.m) + '</span>' : ''), '<b>' + x.k + '</b>'])) + '</div>' +
+    '<button class="btn" onclick="yilPdf()">📄 PDF qilib lichkamga yuborish</button>' +
+    '<div style="font-size:12px;color:var(--k);margin:10px 4px;line-height:1.5">2024 — fevraldan (yanvar ma\'lumoti yo\'q). 2024–2025 — eski «Конверсии доставки» va «Список продукты доставки» jadvallaridan, 2026 — CM BAZA.</div>';
+  const C = window.Chart; if (!C) return;
+  C.defaults.color = '#8a8a8a'; C.defaults.borderColor = '#262626'; C.defaults.font.size = 11;
+  const OY = ['Yan', 'Fev', 'Mar', 'Apr', 'May', 'Iyun', 'Iyul', 'Avg', 'Sen', 'Okt', 'Noy', 'Dek'];
+  const ds = (k, chiz) => Y.map(y => ({ label: String(y), data: A(y).map(x => k === 's' ? +(x.s / 1e6).toFixed(1) : (x.k ? x.d : null)), backgroundColor: R[y], borderColor: R[y], borderWidth: y === 2026 ? 3 : 2, pointRadius: chiz ? 2 : 0, tension: .3, borderRadius: 3 }));
+  const x = { x: { grid: { display: false } } };
+  YIL_G.push(new C($('#yg1'), { type: 'bar', data: { labels: OY, datasets: ds('s') }, options: { animation: false, plugins: { legend: { labels: { boxWidth: 10 } } }, scales: x } }));
+  YIL_G.push(new C($('#yg2'), { type: 'line', data: { labels: OY, datasets: ds('d', 1) }, options: { animation: false, plugins: { legend: { display: false } }, scales: x } }));
+  YIL_G.push(new C($('#yg3'), { type: 'bar', data: { labels: ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'], datasets: Y.map(y => ({ label: String(y), data: (r.hafta[y] || []).map(v => +(v / 1e6).toFixed(2)), backgroundColor: R[y], borderRadius: 3 })) }, options: { animation: false, plugins: { legend: { display: false } }, scales: x } }));
+}
+async function yilPdf() { toast('⏳ PDF tayyorlanmoqda…'); try { await api('yillikPdf', {}); toast('✅ Lichkangizga yuborildi'); } catch (e) { toast('❌ ' + e.message); } }
 let QD = 'bugun';
 let QBT = 'hamma', QBQ = '', QBS = 1, QBF = {}, QBR = null;
 const TELIK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="#151515" style="display:block"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.6 3.6a1 1 0 01-.25 1z"/></svg>';
